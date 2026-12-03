@@ -12,6 +12,7 @@ import About from './components/About.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import CommandPalette from './components/CommandPalette.jsx'
+import { useTheme } from './theme.js'
 
 export function useReveals() {
   useEffect(() => {
@@ -57,6 +58,71 @@ export function useReveals() {
   }, [])
 }
 
+/* The fixed half of the split stage: the view from the office window.
+   Both crops of the view stay mounted; the theme decides which one rests on
+   top, and the 1.6s opacity swap reads as light shifting in a room. The slow
+   drift underneath is the page's one moving picture. */
+function Stage() {
+  const [theme] = useTheme()
+  const night = theme === 'dark'
+  return (
+    <aside className="stagecol">
+      <figure className="stage" aria-label="The view from the office window">
+        <picture>
+          <source
+            media="(max-width: 700px)"
+            srcSet="assets/hero-skyline-day-mobile.webp"
+            type="image/webp"
+          />
+          <source srcSet="assets/hero-skyline-day.webp" type="image/webp" />
+          <source
+            media="(max-width: 700px)"
+            srcSet="assets/hero-skyline-day-mobile.jpg"
+            type="image/jpeg"
+          />
+          <img
+            className="stage__img stage__img--day"
+            src="assets/hero-skyline-day.jpg"
+            alt=""
+            width="928"
+            height="360"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+        <picture>
+          <source
+            media="(max-width: 700px)"
+            srcSet="assets/window-nairobi-mobile.webp"
+            type="image/webp"
+          />
+          <source srcSet="assets/window-nairobi.webp" type="image/webp" />
+          <source
+            media="(max-width: 700px)"
+            srcSet="assets/window-nairobi-mobile.jpg"
+            type="image/jpeg"
+          />
+          <img
+            className="stage__img stage__img--night"
+            src="assets/window-nairobi.jpg"
+            alt=""
+            width="1376"
+            height="360"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
+        <figcaption className="stage__cap">
+          {night
+            ? 'nairobi, after lights-out. The window view, roughly · EAT UTC+3'
+            : 'nairobi, daytime. The office window view, roughly · EAT UTC+3'}
+        </figcaption>
+      </figure>
+    </aside>
+  )
+}
+
 export default function App() {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -76,18 +142,21 @@ export default function App() {
     <>
       <a className="skiplink" href="#main">Skip to the content</a>
       <Nav />
-      <main id="main">
-        <Hero />
-        <Log />
-        <Infrastructure />
-        <Approach />
-        <Writing />
-        <Contributions />
-        <FAQ />
-        <Testimonials />
-        <About />
+      <div className="page">
+        <Stage />
+        <main id="main" className="sheetcol sheet">
+          <Hero />
+          <Log />
+          <Infrastructure />
+          <Approach />
+          <Writing />
+          <Contributions />
+          <FAQ />
+          <Testimonials />
+          <About />
+        </main>
         <Contact />
-      </main>
+      </div>
       <Footer />
       <CommandPalette />
     </>

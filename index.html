@@ -13,7 +13,7 @@
     <meta name="author" content="Felix Odhiambo" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://fellow3-1.github.io/Fellow3-1/" />
-    <meta name="theme-color" content="#f6f6f3" />
+    <meta name="theme-color" content="#f7f9fa" />
 
     <!-- search console verification: paste tokens after verifying the property and uncomment
     <meta name="google-site-verification" content="PASTE_GOOGLE_TOKEN" />
@@ -32,7 +32,7 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Felloh 3.1, an engineering log styled as a terminal, with a low-poly Joker polaroid" />
+    <meta property="og:image:alt" content="Felloh 3.1, the portfolio of Felix Odhiambo, software and IT systems engineer in Nairobi" />
     <meta property="og:locale" content="en_KE" />
     <meta property="og:site_name" content="Felloh 3.1" />
     <meta property="profile:first_name" content="Felix" />
@@ -43,7 +43,7 @@
     <meta name="twitter:title" content="Felloh 3.1 · Software & IT Systems Engineer in Nairobi" />
     <meta name="twitter:description" content="Software engineering, systems administration, networking and infrastructure. Public code, private employment details." />
     <meta name="twitter:image" content="https://fellow3-1.github.io/Fellow3-1/assets/og.jpg" />
-    <meta name="twitter:image:alt" content="Felloh 3.1, an engineering log styled as a terminal" />
+    <meta name="twitter:image:alt" content="Felloh 3.1, the portfolio of Felix Odhiambo" />
 
     <!-- icons, manifest, feeds -->
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-joker.png" />
@@ -54,13 +54,14 @@
     <!-- structured data is generated from src/data/content.js at build time -->
     <!--structured-data-->
 
-    <!-- Inter is the only face on the page (300 display, 400 text, 500 emphasis).
-         Self-hosted latin subset: one preload, no third-party round trip. -->
+    <!-- Literata is the only face on the page (400/500/600, set self-hosted).
+         The latin subset ships in the repository: one preload, no third-party
+         round trip, and the same file the @font-face rule in src/index.css uses. -->
     <link
       rel="preload"
       as="font"
       type="font/woff2"
-      href="assets/fonts/inter-latin-400-normal.woff2"
+      href="assets/fonts/literata-latin-400-normal.woff2"
       crossorigin
     />
     <script>
@@ -77,7 +78,7 @@
         if (savedTheme === "dark") {
           document
             .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", "#0d060b");
+            .setAttribute("content", "#101a1f");
         }
       } catch (error) {
         document.documentElement.dataset.theme = "light";
@@ -122,7 +123,7 @@
     <div id="root"></div>
     <noscript>
       <main class="nosheet">
-        <p class="nosheet__mark">Felloh 3.1 · engineering log</p>
+        <p class="nosheet__mark">Felloh 3.1 · Software &amp; IT Systems Engineer</p>
         <h1 class="nosheet__title">Felix Odhiambo · Software &amp; IT Systems Engineer</h1>
         <p class="nosheet__body">
           This portfolio is one interactive page and needs JavaScript for its animated
@@ -146,23 +147,23 @@
         max-width: 42rem;
         margin: 0 auto;
         padding: clamp(3rem, 10vh, 7rem) 1.5rem 4rem;
-        background: #f6f6f3;
-        color: #111318;
+        background: #f7f9fa;
+        color: #1f3038;
         font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
         line-height: 1.6;
       }
-      .nosheet a { color: #111318; text-decoration: underline; }
+      .nosheet a { color: #1f3038; text-decoration: underline; }
       .nosheet__mark {
         font-size: 12px;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: #5f6068;
+        color: #5c6b73;
       }
       .nosheet__title { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; margin: 0.6rem 0 1rem; }
       .nosheet__body { max-width: 58ch; }
       .nosheet__links { margin: 1.2rem 0; padding-left: 1.2rem; }
       .nosheet__links li { margin: 0.35rem 0; }
-      .nosheet__note { margin-top: 2.5rem; font-size: 13px; color: #5f6068; }
+      .nosheet__note { margin-top: 2.5rem; font-size: 13px; color: #5c6b73; }
     </style>
     <script>
       // Second safety net: the 2.5s watchdog above reveals the sheet, but if
@@ -174,7 +175,7 @@
         document.body.classList.add("is-in");
         root.innerHTML =
           '<main class="nosheet">' +
-          '<p class="nosheet__mark">Felloh 3.1 · engineering log</p>' +
+          '<p class="nosheet__mark">Felloh 3.1 · Software &amp; IT Systems Engineer</p>' +
           '<h1 class="nosheet__title">The interactive sheet did not load.</h1>' +
           '<p class="nosheet__body">The page is one React bundle, and on this connection it was blocked or failed. The contact details are the part that matters:</p>' +
           '<ul class="nosheet__links">' +

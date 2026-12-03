@@ -1,329 +1,453 @@
 import { useEffect, useRef } from 'react'
 import { getTheme } from '../theme.js'
 
-/* Scroll-coupled Reynolds boids + topology mesh for Section 03 (Infrastructure).
-   All physics run in contiguous Float32Arrays outside React state; the loop
-   sleeps completely whenever the section leaves the viewport or the tab hides,
-   and renders a single static constellation when reduced motion is active. */
+/* The swarm: four capability domains drifting in one shared field. A live
+   canvas that reacts to the pointer, scrolls with the page and pins to a
+   single domain on click.
 
+   Why hand-written: this is the one place the page needs true simulation and
+   true per-frame painting, and a canvas keeps the bundle at zero added
+   dependencies. Everything else on the site is static HTML and CSS.
+
+   Performance contract:
+   · one rAF loop, stopped when the canvas scrolls out of view, the tab hides,
+     or the visitor prefers reduced motion (which gets a static paint instead);
+   · no React state updates during the animation — the phase readout and the
+     meter are written straight to the DOM through refs;
+   · device pixel ratio is clamped so a 3× display cannot quadruple the fill
+     cost;
+   · pointer and scroll inputs are cheap and throttled — the loop only reads
+     them once per frame. */
+
+/* The four domain colours, one per capability group. They carry the same
+   hues as the chips and the row dots in the stylesheet, so the canvas, the
+   chips and the list below read as a single system. */
 const PALETTES = {
   light: {
-    grid: 'rgba(17, 19, 24, 0.065)',
+    grid: 'rgba(31, 48, 56, 0.07)',
     clusters: [
-      { hex: '#e02f75', rgb: '224, 47, 117' }, // 01 sys · rose
-      { hex: '#0e7a48', rgb: '14, 122, 72' },  // 02 net · emerald
-      { hex: '#7b3f97', rgb: '123, 63, 151' }, // 03 cloud · iris
-      { hex: '#b63d8e', rgb: '182, 61, 142' }, // 04 data · magenta-iris
+      { hex: '#0d7480', rgb: '13, 116, 128' }, // sys · teal
+      { hex: '#2e6e4e', rgb: '46, 110, 78' },  // net · moss
+      { hex: '#46617d', rgb: '70, 97, 125' },  // cloud · steel
+      { hex: '#8a6a34', rgb: '138, 106, 52' }, // data · bronze
     ],
-    edgeRgb: '123, 63, 151',
+    edgeRgb: '13, 116, 128',
     edgeAlpha: [0.07, 0.14, 0.24],
-    trunkRgb: '95, 96, 104',
+    trunkRgb: '92, 107, 115',
     trunkAlpha: 0.18,
-    labelMuted: 'rgba(95, 96, 104, 0.82)',
-    labelActive: '#111318',
+    labelMuted: 'rgba(92, 107, 115, 0.85)',
+    labelActive: '#1f3038',
     ringAlpha: 0.22,
   },
   dark: {
-    grid: 'rgba(243, 237, 242, 0.06)',
+    grid: 'rgba(233, 239, 241, 0.06)',
     clusters: [
-      { hex: '#ff5796', rgb: '255, 87, 150' }, // 01 sys · neon pink
-      { hex: '#3bdb84', rgb: '59, 219, 132' }, // 02 net · phosphor green
-      { hex: '#b27ee8', rgb: '178, 126, 232' }, // 03 cloud · iris
-      { hex: '#ff85b8', rgb: '255, 133, 184' }, // 04 data · soft neon rose
+      { hex: '#56b8c2', rgb: '86, 184, 194' }, // sys · teal light
+      { hex: '#74c79a', rgb: '116, 199, 154' }, // net · moss light
+      { hex: '#8fb3d9', rgb: '143, 179, 217' }, // cloud · steel light
+      { hex: '#c9a35e', rgb: '201, 163, 94' },  // data · bronze light
     ],
-    edgeRgb: '178, 126, 232',
+    edgeRgb: '86, 184, 194',
     edgeAlpha: [0.09, 0.18, 0.32],
-    trunkRgb: '167, 149, 166',
+    trunkRgb: '159, 177, 185',
     trunkAlpha: 0.22,
-    labelMuted: 'rgba(167, 149, 166, 0.82)',
-    labelActive: '#f3edf2',
+    labelMuted: 'rgba(159, 177, 185, 0.85)',
+    labelActive: '#e9eff1',
     ringAlpha: 0.3,
   },
 }
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
-const smoothstep = (e0, e1, x) => {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1)
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1)
   return t * t * (3 - 2 * t)
-}
-
-function phaseName(p, focus) {
-  if (focus >= 0) return 'routing'
-  if (p < 0.24) return 'scatter'
-  if (p < 0.54) return 'flocking'
-  if (p < 0.84) return 'mesh'
-  return 'stream'
-}
-
-/* Deterministic PRNG so the initial field and reduced-motion snapshot stay tidy */
-function mulberry32(seed) {
-  let a = seed >>> 0
-  return () => {
-    a |= 0
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 export default function SwarmField({ sectionRef, groups, activeIndex, pinnedIndex, onHover, onSelect }) {
   const canvasRef = useRef(null)
-  const phaseRef = useRef(null)
   const meterRef = useRef(null)
-  const activeRef = useRef(activeIndex)
+  const phaseRef = useRef(null)
+  /* the newest props, readable from inside the long-lived rAF closure */
+  const stateRef = useRef({ activeIndex, pinnedIndex })
 
   useEffect(() => {
-    activeRef.current = activeIndex
-  }, [activeIndex])
+    stateRef.current = { activeIndex, pinnedIndex }
+  }, [activeIndex, pinnedIndex])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return undefined
-    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent || '')) {
-      return undefined
-    }
-
-    let ctx = null
-    try {
-      ctx = canvas.getContext('2d', { alpha: true })
-    } catch {
-      return undefined
-    }
+    const ctx = canvas.getContext('2d')
     if (!ctx) return undefined
 
     let width = 0
     let height = 0
     let dpr = 1
-    let count = 0
-
-    /* typed-array swarm buffers */
-    let px = new Float32Array(0)
-    let py = new Float32Array(0)
-    let vx = new Float32Array(0)
-    let vy = new Float32Array(0)
-    let homeX = new Float32Array(0)
-    let homeY = new Float32Array(0)
-    let phase = new Float32Array(0)
-    let radius = new Float32Array(0)
-    let cluster = new Uint8Array(0)
-
-    /* 4 cluster hubs positioned across the viewport */
-    const hubs = [
-      { x: 0, y: 0, code: groups[0]?.code || 'sys' },
-      { x: 0, y: 0, code: groups[1]?.code || 'net' },
-      { x: 0, y: 0, code: groups[2]?.code || 'cloud' },
-      { x: 0, y: 0, code: groups[3]?.code || 'data' },
-    ]
-
-    let theme = getTheme()
-    /* one media query for the whole effect, not one per frame */
-    const motionMq = typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)')
-      : null
-    let targetP = 0.5
-    let smoothP = 0.2
+    let rafId = 0
+    let clock = 0
+    /* how far into the section the visitor is: drives every scroll behaviour */
+    let progress = 0
     let scrollVel = 0
     let lastScrollY = window.scrollY
-    let inView = true
-    let hidden = document.hidden
-    let rafId = 0
-    let lastPhaseLabel = ''
-    let clock = 0
-    let scrollDirty = false
-    /* the dot grid is static per size/theme: paint it once, then blit it */
-    let gridCanvas = null
-    let gridKey = ''
 
-    const pointer = { x: 0, y: 0, active: false }
+    const pointer = { x: -1e4, y: -1e4, active: false }
+    let agents = []
+    let hubs = []
+    const spatial = new Map()
 
-    const isReduced = () =>
-      document.documentElement.classList.contains('reduce') || Boolean(motionMq?.matches)
+    /* the four hub anchors, in relative plot coordinates */
+    const HUB_SLOTS = [
+      [0.26, 0.3],
+      [0.72, 0.24],
+      [0.34, 0.74],
+      [0.78, 0.7],
+    ]
 
-    const computeHubs = () => {
-      const compact = width < 580
-      if (compact) {
-        /* 2x2 constellation on narrow phones with generous bottom margin for labels */
-        hubs[0].x = width * 0.27
-        hubs[0].y = height * 0.30
-        hubs[1].x = width * 0.73
-        hubs[1].y = height * 0.28
-        hubs[2].x = width * 0.29
-        hubs[2].y = height * 0.64
-        hubs[3].x = width * 0.73
-        hubs[3].y = height * 0.62
-      } else {
-        /* staggered 4-node backbone across the wide plot */
-        hubs[0].x = width * 0.15
-        hubs[0].y = height * 0.54
-        hubs[1].x = width * 0.385
-        hubs[1].y = height * 0.38
-        hubs[2].x = width * 0.625
-        hubs[2].y = height * 0.55
-        hubs[3].x = width * 0.855
-        hubs[3].y = height * 0.40
+    const seed = (groupIndex) => {
+      const [hx, hy] = HUB_SLOTS[groupIndex % HUB_SLOTS.length]
+      const a = Math.random() * Math.PI * 2
+      const r = 14 + Math.random() * 46
+      return {
+        x: hx * width + Math.cos(a) * r,
+        y: hy * height + Math.sin(a) * r,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.5) * 1.4,
+        group: groupIndex,
+        phase: Math.random() * Math.PI * 2,
+        size: 1.1 + Math.random() * 1.5,
       }
     }
 
-    const seedSwarm = (nextCount) => {
-      const rand = mulberry32(31042026)
-      count = nextCount
-      px = new Float32Array(count)
-      py = new Float32Array(count)
-      vx = new Float32Array(count)
-      vy = new Float32Array(count)
-      homeX = new Float32Array(count)
-      homeY = new Float32Array(count)
-      phase = new Float32Array(count)
-      radius = new Float32Array(count)
-      cluster = new Uint8Array(count)
-
-      for (let i = 0; i < count; i += 1) {
-        const c = i & 3
-        cluster[i] = c
-        const hx = (0.04 + rand() * 0.92) * width
-        const hy = (0.08 + rand() * 0.84) * height
-        homeX[i] = hx
-        homeY[i] = hy
-        px[i] = hx
-        py[i] = hy
-        const ang = rand() * Math.PI * 2
-        const spd = 0.45 + rand() * 0.85
-        vx[i] = Math.cos(ang) * spd
-        vy[i] = Math.sin(ang) * spd
-        phase[i] = rand() * Math.PI * 2
-        radius[i] = i % 9 === 0 ? 3.1 : 1.7 + rand() * 1.05
+    const reseed = () => {
+      agents = []
+      const count = width < 560 ? 96 : width < 900 ? 150 : 210
+      const perGroup = Math.floor(count / groups.length)
+      for (let g = 0; g < groups.length; g += 1) {
+        for (let i = 0; i < perGroup; i += 1) agents.push(seed(g))
       }
+      hubs = groups.map((group, index) => {
+        const [hx, hy] = HUB_SLOTS[index % HUB_SLOTS.length]
+        return { code: group.code, x: hx * width, y: hy * height }
+      })
     }
 
-    const resize = () => {
+    const measure = () => {
       const rect = canvas.getBoundingClientRect()
-      const nextW = Math.max(1, Math.round(rect.width))
-      const nextH = Math.max(1, Math.round(rect.height))
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
-      /* A resize tick with no real change must not touch the backing store:
-         assigning canvas.width clears the bitmap, which reads as the whole
-         field blinking out. Bail out when nothing actually moved. */
-      if (nextW === width && nextH === height && nextDpr === dpr && count > 0) return
-      const prevW = width
-      const prevH = height
-
-      width = nextW
-      height = nextH
-      dpr = nextDpr
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = Math.max(1, rect.width)
+      height = Math.max(1, rect.height)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      computeHubs()
+      reseed()
+    }
 
-      const desired = width < 560 ? 52 : width < 900 ? 72 : 92
-      if (count !== desired || prevW === 0 || prevH === 0) {
-        seedSwarm(desired)
-      } else {
-        const sx = width / prevW
-        const sy = height / prevH
-        for (let i = 0; i < count; i += 1) {
-          px[i] *= sx
-          py[i] *= sy
-          homeX[i] *= sx
-          homeY[i] *= sy
-        }
+    /* --- scroll measurement: progress through the section + signed velocity */
+    const measureScroll = () => {
+      const el = sectionRef?.current || canvas
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight || 1
+      const total = rect.height + vh
+      const seen = vh - rect.top
+      progress = clamp(seen / total, 0, 1)
+      const y = window.scrollY
+      const delta = y - lastScrollY
+      lastScrollY = y
+      /* one signed pulse per scroll event, decayed by the loop */
+      if (Math.abs(delta) > 0.5) scrollVel = clamp(delta / 42, -1, 1)
+    }
+
+    /* --- the field's four phases, derived from scroll position ------------ */
+    const phaseName = (p, focus) => {
+      if (focus >= 0) return `routing · ${groups[focus]?.code ?? ''}`.toLowerCase()
+      if (p < 0.3) return 'flocking'
+      if (p < 0.65) return 'weaving'
+      return 'converging'
+    }
+
+    const isReduced = () => document.documentElement.classList.contains('reduce')
+
+    /* --- forces -----------------------------------------------------------
+       0 · wander          each agent carries its own slow noise
+       1 · hub gravity     the agent's own domain anchor, tightened or eased
+       2 · separation      never overlap: a hard personal space
+       3 · alignment       match the heading of nearby flockmates
+       4 · cohesion        drift toward the local centre of the flock
+       5 · exit stream     when the section leaves, a calm laminar wake
+       6 · scroll wave     scrolling drives real flock momentum
+       7 · pointer vortex  a soft orbit around the cursor                       */
+    const step = (dt) => {
+      clock += dt
+      const { activeIndex: focusLive, pinnedIndex: pinned } = stateRef.current
+      const focus = pinned >= 0 ? pinned : focusLive
+
+      /* scroll phases */
+      const meshW = smoothstep(0.3, 0.65, progress)
+      const flockW = smoothstep(0.15, 0.5, progress) * (1 - smoothstep(0.8, 1, progress) * 0.6)
+      const streamW = smoothstep(0.78, 0.98, progress)
+      const velBoost = Math.min(1, Math.abs(scrollVel) * 1.6)
+      scrollVel *= 0.9
+
+      const cell = 46
+      spatial.clear()
+      for (let i = 0; i < agents.length; i += 1) {
+        const a = agents[i]
+        const key = `${Math.floor(a.x / cell)},${Math.floor(a.y / cell)}`
+        let bucket = spatial.get(key)
+        if (!bucket) spatial.set(key, (bucket = []))
+        bucket.push(i)
       }
 
-      /* Resetting the backing store clears the bitmap. When the loop is
-         asleep (section off-screen, tab hidden) nothing would repaint it
-         until the next scroll, leaving a blank field — so paint one frame
-         right away instead of waiting for the next tick. */
-      if (isReduced()) drawStatic()
-      else step(1 / 60)
+      for (let i = 0; i < agents.length; i += 1) {
+        const a = agents[i]
+        let ax = 0
+        let ay = 0
+
+        /* 0 · wander */
+        ax += Math.sin(clock * 0.7 + a.phase) * 0.28
+        ay += Math.cos(clock * 0.55 + a.phase * 1.3) * 0.24
+
+        /* 1 · hub gravity */
+        const hub = hubs[a.group]
+        if (hub) {
+          const dx = hub.x - a.x
+          const dy = hub.y - a.y
+          const dist = Math.hypot(dx, dy) || 1
+          const other = focus >= 0 && focus !== a.group
+          /* the focused domain pulls its flock in; the others ease away */
+          const pull = other ? -0.055 : focus === a.group ? 0.16 : 0.085
+          ax += (dx / dist) * pull * (0.5 + meshW * 0.8)
+          ay += (dy / dist) * pull * (0.5 + meshW * 0.8)
+        }
+
+        /* 2 · 3 · 4 · local flock rules against the 3×3 neighbourhood */
+        const cx = Math.floor(a.x / cell)
+        const cy = Math.floor(a.y / cell)
+        let sepX = 0
+        let sepY = 0
+        let alignX = 0
+        let alignY = 0
+        let cohX = 0
+        let cohY = 0
+        let neighbours = 0
+        for (let ox = -1; ox <= 1; ox += 1) {
+          for (let oy = -1; oy <= 1; oy += 1) {
+            const bucket = spatial.get(`${cx + ox},${cy + oy}`)
+            if (!bucket) continue
+            for (const j of bucket) {
+              if (j === i) continue
+              const b = agents[j]
+              const dx = a.x - b.x
+              const dy = a.y - b.y
+              const d2 = dx * dx + dy * dy
+              if (d2 > cell * cell) continue
+              neighbours += 1
+              if (d2 < 196 && d2 > 0.01) {
+                /* separation: personal space inside 14px */
+                const inv = 1 / Math.sqrt(d2)
+                const force = (14 - 1 / inv) / 14
+                sepX += dx * inv * force
+                sepY += dy * inv * force
+              }
+              alignX += b.vx
+              alignY += b.vy
+              cohX += b.x
+              cohY += b.y
+            }
+          }
+        }
+        if (neighbours > 0) {
+          ax += sepX * (1.9 - meshW * 0.9)
+          ay += sepY * (1.9 - meshW * 0.9)
+          const alignPull = 0.05 + flockW * 0.085
+          ax += (alignX / neighbours - a.vx) * alignPull
+          ay += (alignY / neighbours - a.vy) * alignPull
+          const cohPull = 0.012 + meshW * 0.05
+          ax += (cohX / neighbours - a.x) * cohPull
+          ay += (cohY / neighbours - a.y) * cohPull
+        }
+
+        /* 5 · exit stream: calm rightward/upward laminar wake past the section */
+        if (streamW > 0.01) {
+          const waveY = Math.sin(xi0(i) * 0.014 + clock * 1.4 + a.phase * 0.4) * 0.65
+          ax += (2.1 - a.vx) * 0.045 * streamW
+          ay += (waveY - 0.35 - a.vy) * 0.045 * streamW
+        }
+
+        /* 6 · scroll-velocity murmuration wave: scrolling drives real momentum */
+        if (Math.abs(scrollVel) > 0.08) {
+          const wave = Math.sin(a.x * 0.016 + a.phase * 0.5 + clock * 2.4)
+          ax += scrollVel * 0.032 + wave * Math.abs(scrollVel) * 0.024
+          ay += -scrollVel * 0.022 * Math.cos(a.y * 0.02 + a.phase)
+        }
+
+        /* 7 · pointer vortex: soft tangential orbit + gentle magnetic draw */
+        if (pointer.active) {
+          const dx = pointer.x - a.x
+          const dy = pointer.y - a.y
+          const d2 = dx * dx + dy * dy
+          if (d2 < 145 * 145 && d2 > 9) {
+            const dist = Math.sqrt(d2)
+            const falloff = 1 - dist / 145
+            const pull = dist > 42 ? 0.09 : -0.14
+            ax += (dx / dist) * pull * falloff + (-dy / dist) * 0.16 * falloff
+            ay += (dy / dist) * pull * falloff + (dx / dist) * 0.16 * falloff
+          }
+        }
+
+        /* soft wall containment so the flock curves smoothly back inside the plot */
+        const pad = 22
+        if (a.x < pad && streamW < 0.5) ax += (pad - a.x) * 0.022
+        else if (a.x > width - pad && streamW < 0.5) ax -= (a.x - (width - pad)) * 0.022
+        if (a.y < pad) ay += (pad - a.y) * 0.022
+        else if (a.y > height - pad) ay -= (a.y - (height - pad)) * 0.022
+
+        const scale = dt * 60
+        a.vx += ax * scale
+        a.vy += ay * scale
+
+        /* speed floor + ceiling keep motion fluid without jitter or stalling */
+        const spd = Math.hypot(a.vx, a.vy) || 0.001
+        const maxSpd = 2.25 + velBoost * 1.75 + (pointer.active ? 0.45 : 0)
+        const minSpd = 0.42
+        if (spd > maxSpd) {
+          a.vx = (a.vx / spd) * maxSpd
+          a.vy = (a.vy / spd) * maxSpd
+        } else if (spd < minSpd) {
+          a.vx = (a.vx / spd) * minSpd
+          a.vy = (a.vy / spd) * minSpd
+        }
+
+        const nx = a.x + a.vx * scale
+        const ny = a.y + a.vy * scale
+        /* wrap horizontally in the exit stream so laminar flow stays continuous */
+        if (streamW > 0.5) {
+          a.x = nx > width + 8 ? -6 : nx < -10 ? width + 4 : nx
+        } else {
+          a.x = clamp(nx, 4, width - 4)
+        }
+        a.y = clamp(ny, 6, height - 6)
+      }
     }
 
-    const measureScroll = () => {
-      const rect = canvas.getBoundingClientRect()
-      const vh = window.innerHeight || 800
-      /* measured against the viewport plot itself so every scroll phase —
-         scatter (0), flocking (0.3), mesh (0.65) and exit stream (0.9) —
-         plays out visibly on both wide desktops and tall phone layouts */
-      const start = vh * 0.92
-      const end = -Math.max(40, rect.height * 0.24)
-      targetP = clamp((start - rect.top) / Math.max(1, start - end), 0, 1)
-
-      const nowY = window.scrollY
-      const dy = nowY - lastScrollY
-      lastScrollY = nowY
-      /* signed velocity impulse, clamped so fast wheel flicks stay graceful */
-      scrollVel = clamp(scrollVel + dy * 0.09, -15, 15)
-    }
+    /* a tiny helper kept out of the hot loop's reading path */
+    const xi0 = (i) => agents[i]?.x || 0
 
     const drawGrid = (pal) => {
-      const key = `${width}x${height}:${dpr}:${pal.grid}`
-      if (key !== gridKey) {
-        gridKey = key
-        if (!gridCanvas) gridCanvas = document.createElement('canvas')
-        gridCanvas.width = Math.max(1, Math.round(width * dpr))
-        gridCanvas.height = Math.max(1, Math.round(height * dpr))
-        const g = gridCanvas.getContext('2d')
-        if (g) {
-          g.setTransform(dpr, 0, 0, dpr, 0, 0)
-          const step = width < 560 ? 26 : 30
-          g.fillStyle = pal.grid
-          for (let y = 16; y < height - 10; y += step) {
-            for (let x = 18; x < width - 10; x += step) {
-              g.fillRect(x, y, 1.25, 1.25)
+      ctx.strokeStyle = pal.grid
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      const gap = width < 560 ? 44 : 56
+      for (let x = gap; x < width; x += gap) {
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, height)
+      }
+      for (let y = gap; y < height; y += gap) {
+        ctx.moveTo(0, y)
+        ctx.lineTo(width, y)
+      }
+      ctx.stroke()
+    }
+
+    /* a faint backbone between the four hubs, woven in as the mesh phase rises */
+    const drawBackbone = (pal, meshW, focus) => {
+      if (meshW < 0.02 || hubs.length < 2) return
+      ctx.strokeStyle = `rgba(${pal.trunkRgb}, ${(pal.trunkAlpha * meshW).toFixed(3)})`
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      for (let i = 0; i < hubs.length; i += 1) {
+        const a = hubs[i]
+        const b = hubs[(i + 1) % hubs.length]
+        ctx.moveTo(a.x, a.y)
+        ctx.lineTo(b.x, b.y)
+      }
+      ctx.stroke()
+      if (focus >= 0 && hubs[focus]) {
+        ctx.strokeStyle = `rgba(${pal.clusters[focus].rgb}, ${(0.16 * meshW).toFixed(3)})`
+        ctx.beginPath()
+        for (let i = 0; i < hubs.length; i += 1) {
+          if (i === focus) continue
+          ctx.moveTo(hubs[focus].x, hubs[focus].y)
+          ctx.lineTo(hubs[i].x, hubs[i].y)
+        }
+        ctx.stroke()
+      }
+    }
+
+    const drawAgentsAndEdges = (pal, flockW, velBoost, focus) => {
+      const meshStrength = smoothstep(0.3, 0.65, progress)
+      /* spatial grid for the link pass */
+      const cell = 52
+      const grid = new Map()
+      for (let i = 0; i < agents.length; i += 1) {
+        const a = agents[i]
+        const key = `${Math.floor(a.x / cell)},${Math.floor(a.y / cell)}`
+        let bucket = grid.get(key)
+        if (!bucket) grid.set(key, (bucket = []))
+        bucket.push(i)
+      }
+
+      ctx.lineWidth = 1
+      for (let i = 0; i < agents.length; i += 1) {
+        const a = agents[i]
+        const cx = Math.floor(a.x / cell)
+        const cy = Math.floor(a.y / cell)
+        /* draw a link only toward "greater" indices, once per pair */
+        let links = 0
+        for (let ox = -1; ox <= 1 && links < 3; ox += 1) {
+          for (let oy = -1; oy <= 1 && links < 3; oy += 1) {
+            const bucket = grid.get(`${cx + ox},${cy + oy}`)
+            if (!bucket) continue
+            for (const j of bucket) {
+              if (j <= i || links >= 3) continue
+              const b = agents[j]
+              const dx = a.x - b.x
+              const dy = a.y - b.y
+              const d2 = dx * dx + dy * dy
+              if (d2 > 62 * 62) continue
+              const same = a.group === b.group
+              const dim = focus >= 0 && !(same || a.group === focus || b.group === focus)
+              const alpha = (dim ? 0.25 : 1) * (0.55 + meshStrength * 0.45)
+              const dist = Math.sqrt(d2)
+              const strength = 1 - dist / 62
+              ctx.strokeStyle = same
+                ? `rgba(${pal.clusters[a.group].rgb}, ${(0.16 * strength * alpha * (0.4 + flockW * 0.6)).toFixed(3)})`
+                : `rgba(${pal.edgeRgb}, ${(pal.edgeAlpha[2] * strength * alpha * 0.6).toFixed(3)})`
+              ctx.beginPath()
+              ctx.moveTo(a.x, a.y)
+              ctx.lineTo(b.x, b.y)
+              ctx.stroke()
+              links += 1
             }
           }
         }
       }
-      if (gridCanvas) ctx.drawImage(gridCanvas, 0, 0, width, height)
-    }
 
-    const drawBackbone = (pal, meshStrength, focus, t) => {
-      if (meshStrength < 0.04) return
-
-      /* trunk curves linking the 4 domain hubs + packet motes riding them */
-      const pairs = width < 580
-        ? [[0, 1], [0, 2], [1, 3], [2, 3], [1, 2]]
-        : [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3]]
-
-      ctx.save()
-      ctx.lineWidth = 1
-      ctx.setLineDash([3, 5])
-      for (let k = 0; k < pairs.length; k += 1) {
-        const [a, b] = pairs[k]
-        const ha = hubs[a]
-        const hb = hubs[b]
-        const mx = (ha.x + hb.x) * 0.5
-        const lift = (k % 2 === 0 ? -1 : 1) * (k >= 3 ? 28 : 16)
-        const my = (ha.y + hb.y) * 0.5 + lift
-        const highlighted = focus === a || focus === b
-        const alpha = pal.trunkAlpha * meshStrength * (highlighted ? 1.55 : focus >= 0 ? 0.45 : 1)
-        const rgb = highlighted ? pal.clusters[focus].rgb : pal.trunkRgb
-
-        ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`
+      /* the agents themselves: short comet strokes, brighter when moving */
+      for (const a of agents) {
+        const spd = Math.hypot(a.vx, a.vy)
+        const col = pal.clusters[a.group]
+        const dim = focus >= 0 && focus !== a.group ? 0.3 : 1
+        const alpha = (0.5 + Math.min(0.4, spd * 0.16)) * dim
+        const len = 4 + Math.min(9, spd * 2.6)
+        const nx = a.vx / (spd || 1)
+        const ny = a.vy / (spd || 1)
+        ctx.strokeStyle = `rgba(${col.rgb}, ${alpha.toFixed(3)})`
+        ctx.lineWidth = a.size
         ctx.beginPath()
-        ctx.moveTo(ha.x, ha.y)
-        ctx.quadraticCurveTo(mx, my, hb.x, hb.y)
+        ctx.moveTo(a.x - nx * len, a.y - ny * len)
+        ctx.lineTo(a.x, a.y)
         ctx.stroke()
-
-        /* travelling packet pulse along each active link */
-        if (t !== null && (k < 3 || highlighted)) {
-          const raw = (t * (0.28 + k * 0.05) + k * 0.31) % 1
-          const u = focus === b ? raw : focus === a ? 1 - raw : raw
-          const inv = 1 - u
-          const qx = inv * inv * ha.x + 2 * inv * u * mx + u * u * hb.x
-          const qy = inv * inv * ha.y + 2 * inv * u * my + u * u * hb.y
-          const pCol = pal.clusters[highlighted ? focus : b]
-          ctx.fillStyle = `rgba(${pCol.rgb}, ${(0.72 * meshStrength).toFixed(3)})`
-          ctx.beginPath()
-          ctx.arc(qx, qy, highlighted ? 2.6 : 2, 0, Math.PI * 2)
-          ctx.fill()
-        }
+        /* head dot */
+        ctx.fillStyle = `rgba(${col.rgb}, ${(Math.min(1, alpha + 0.25)).toFixed(3)})`
+        ctx.beginPath()
+        ctx.arc(a.x, a.y, a.size * 0.62, 0, Math.PI * 2)
+        ctx.fill()
       }
-      ctx.setLineDash([])
 
-      /* hub anchor rings + monospace-spaced codes */
+      /* hub anchor rings + the domain code under each ring */
       const ringBase = width < 580 ? 22 : 30
-      ctx.font = '600 10.5px Inter, ui-sans-serif, system-ui, sans-serif'
+      ctx.font = '600 11.5px Literata, Georgia, serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
 
@@ -332,7 +456,7 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
         const col = pal.clusters[h]
         const isFocus = focus === h
         const dim = focus >= 0 && !isFocus ? 0.38 : 1
-        const pulse = t !== null ? Math.sin(t * 2.1 + h * 1.4) * 2.4 : 0
+        const pulse = isFocus ? Math.sin(clock * 2.1 + h * 1.4) * 2.4 : 0
         const r = ringBase * (0.72 + 0.28 * meshStrength) + (isFocus ? 7 : 0) + pulse * meshStrength
 
         ctx.strokeStyle = `rgba(${col.rgb}, ${(pal.ringAlpha * meshStrength * dim * (isFocus ? 1.85 : 1)).toFixed(3)})`
@@ -347,335 +471,49 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
         ctx.arc(hub.x, hub.y, isFocus ? 4 : 3, 0, Math.PI * 2)
         ctx.fill()
 
-        /* subtle code stamp under the ring */
+        /* the code stamp under the ring */
         if (meshStrength > 0.35) {
           const labelAlpha = smoothstep(0.35, 0.7, meshStrength) * dim
           ctx.globalAlpha = labelAlpha
           ctx.fillStyle = isFocus ? pal.labelActive : pal.labelMuted
-          ctx.fillText(hub.code.toUpperCase(), hub.x, hub.y + r + 12)
+          ctx.fillText(hub.code, hub.x, hub.y + r + 12)
           ctx.globalAlpha = 1
         }
       }
-      ctx.restore()
+      void velBoost
     }
 
-    const drawAgentsAndEdges = (pal, flockStrength, velBoost, focus) => {
-      const linkDist = width < 560 ? 52 : 64
-      const linkDistSq = linkDist * linkDist
-      const edgeScale = 0.35 + 0.65 * flockStrength
-
-      /* batch proximity links into 3 opacity buckets -> 3 stroke calls total */
-      const b0 = new Path2D()
-      const b1 = new Path2D()
-      const b2 = new Path2D()
-      let c0 = 0
-      let c1 = 0
-      let c2 = 0
-
-      for (let i = 0; i < count; i += 1) {
-        const xi = px[i]
-        const yi = py[i]
-        const ci = cluster[i]
-        let links = 0
-        for (let j = i + 1; j < count; j += 1) {
-          const dx = px[j] - xi
-          const dy = py[j] - yi
-          const d2 = dx * dx + dy * dy
-          if (d2 >= linkDistSq || d2 < 16) continue
-          /* cap links per node so clusters read as crisp geometry, not hairballs */
-          links += 1
-          if (links > 4) break
-
-          const ratio = 1 - Math.sqrt(d2) / linkDist
-          const sameFocus = focus >= 0 && (ci === focus || cluster[j] === focus)
-          const tier = sameFocus ? ratio + 0.25 : focus >= 0 ? ratio * 0.55 : ratio
-          if (tier > 0.62) {
-            b2.moveTo(xi, yi)
-            b2.lineTo(px[j], py[j])
-            c2 += 1
-          } else if (tier > 0.32) {
-            b1.moveTo(xi, yi)
-            b1.lineTo(px[j], py[j])
-            c1 += 1
-          } else {
-            b0.moveTo(xi, yi)
-            b0.lineTo(px[j], py[j])
-            c0 += 1
-          }
-        }
-      }
-
-      const activeRgb = focus >= 0 ? pal.clusters[focus].rgb : pal.edgeRgb
-      ctx.lineWidth = 0.9
-      if (c0) {
-        ctx.strokeStyle = `rgba(${pal.edgeRgb}, ${(pal.edgeAlpha[0] * edgeScale).toFixed(3)})`
-        ctx.stroke(b0)
-      }
-      if (c1) {
-        ctx.strokeStyle = `rgba(${activeRgb}, ${(pal.edgeAlpha[1] * edgeScale).toFixed(3)})`
-        ctx.stroke(b1)
-      }
-      if (c2) {
-        ctx.strokeStyle = `rgba(${activeRgb}, ${(pal.edgeAlpha[2] * edgeScale).toFixed(3)})`
-        ctx.stroke(b2)
-      }
-
-      /* directional boid glyphs: oriented micro-darts with velocity wakes */
-      for (let i = 0; i < count; i += 1) {
-        const x = px[i]
-        const y = py[i]
-        const u = vx[i]
-        const v = vy[i]
-        const spd = Math.hypot(u, v) || 1
-        const nx = u / spd
-        const ny = v / spd
-        const c = cluster[i]
-        const col = pal.clusters[c]
-        const isFocus = focus === c
-        const alpha = focus >= 0 ? (isFocus ? 0.96 : 0.34) : 0.86
-        const r = radius[i] * (isFocus ? 1.15 : 1)
-
-        /* kinetic tail stretches as the visitor scrolls rapidly */
-        const tail = Math.min(18, spd * (2.6 + velBoost * 2.2))
-        if (tail > 3.2) {
-          ctx.strokeStyle = `rgba(${col.rgb}, ${(alpha * 0.32).toFixed(3)})`
-          ctx.lineWidth = Math.max(1, r * 0.55)
-          ctx.beginPath()
-          ctx.moveTo(x, y)
-          ctx.lineTo(x - nx * tail, y - ny * tail)
-          ctx.stroke()
-        }
-
-        /* crisp oriented boid chevron/dart */
-        const tipX = x + nx * (r * 1.95)
-        const tipY = y + ny * (r * 1.95)
-        const backX = x - nx * (r * 1.15)
-        const backY = y - ny * (r * 1.15)
-        const wing = r * 1.05
-        const wx = -ny * wing
-        const wy = nx * wing
-
-        ctx.fillStyle = `rgba(${col.rgb}, ${alpha.toFixed(3)})`
-        ctx.beginPath()
-        ctx.moveTo(tipX, tipY)
-        ctx.lineTo(backX + wx, backY + wy)
-        ctx.lineTo(x - nx * (r * 0.45), y - ny * (r * 0.45))
-        ctx.lineTo(backX - wx, backY - wy)
-        ctx.closePath()
-        ctx.fill()
-      }
+    const paint = () => {
+      const theme = getTheme()
+      const pal = PALETTES[theme] || PALETTES.light
+      const { activeIndex: focusLive, pinnedIndex: pinned } = stateRef.current
+      const focus = pinned >= 0 ? pinned : focusLive
+      ctx.clearRect(0, 0, width, height)
+      drawGrid(pal)
+      drawBackbone(pal, smoothstep(0.3, 0.65, progress), focus)
+      drawAgentsAndEdges(pal, smoothstep(0.15, 0.5, progress), 0, focus)
     }
 
+    /* reduced motion: a calm single frame, no loop */
     const drawStatic = () => {
-      if (!width || !height) return
-      const pal = PALETTES[theme] || PALETTES.light
-      const focus = activeRef.current
-      /* arrange agents in a calm deterministic constellation around the 4 hubs */
-      const orbitBase = width < 580 ? 28 : 38
-      for (let i = 0; i < count; i += 1) {
-        const c = cluster[i]
-        const target = focus >= 0 && i % 3 === 0 ? hubs[focus] : hubs[c]
-        const ang = phase[i] + i * 0.42
-        const dist = orbitBase * (0.45 + ((i * 17) % 10) / 10)
-        px[i] = clamp(target.x + Math.cos(ang) * dist * 1.25, 14, width - 14)
-        py[i] = clamp(target.y + Math.sin(ang) * dist * 0.95, 14, height - 14)
-        vx[i] = -Math.sin(ang) * 0.8
-        vy[i] = Math.cos(ang) * 0.8
-      }
-      ctx.clearRect(0, 0, width, height)
-      drawGrid(pal)
-      drawBackbone(pal, 0.9, focus, null)
-      drawAgentsAndEdges(pal, 0.85, 0, focus)
-      if (phaseRef.current) phaseRef.current.textContent = focus >= 0 ? 'routing' : 'mesh'
-      if (meterRef.current) meterRef.current.style.transform = 'scaleX(1)'
+      progress = 0.45
+      paint()
+      if (phaseRef.current) phaseRef.current.textContent = 'still frame'
+      if (meterRef.current) meterRef.current.style.transform = 'scaleX(0.45)'
     }
 
-    const step = (dt) => {
-      clock += dt
-      smoothP += (targetP - smoothP) * Math.min(1, dt * 6.5)
-      scrollVel *= Math.pow(0.06, dt)
-
-      const focus = activeRef.current
-      const p = smoothP
-      const absVel = Math.abs(scrollVel)
-      const velBoost = clamp(absVel / 7, 0, 1.5)
-
-      /* regime weights blended continuously across scroll progress */
-      const scatterW = 1 - smoothstep(0.08, 0.34, p)
-      const flockW = smoothstep(0.1, 0.36, p) * (1 - smoothstep(0.78, 0.96, p) * 0.45)
-      const rawMesh = smoothstep(0.36, 0.62, p) * (1 - smoothstep(0.8, 0.97, p))
-      const meshW = focus >= 0 ? Math.max(rawMesh, 0.88) : rawMesh
-      const streamW = focus >= 0 ? 0 : smoothstep(0.8, 0.98, p)
-
-      const sepRadiusSq = 24 * 24
-      const neighRadiusSq = (width < 560 ? 58 : 72) ** 2
-      const orbitDist = width < 580 ? 28 : 38
-
-      /* murmuration ribbon attractor moves across the canvas during mid-scroll */
-      const ribbonX = width * (0.5 + 0.3 * Math.sin(clock * 0.75 + p * 4.2))
-      const ribbonY = height * (0.5 + 0.24 * Math.cos(clock * 1.05 - p * 3.4))
-
-      for (let i = 0; i < count; i += 1) {
-        const xi = px[i]
-        const yi = py[i]
-        let u = vx[i]
-        let v = vy[i]
-
-        /* 1 · Reynolds separation, alignment and local cohesion */
-        let sepX = 0
-        let sepY = 0
-        let aliX = 0
-        let aliY = 0
-        let cohX = 0
-        let cohY = 0
-        let nCount = 0
-
-        for (let j = 0; j < count; j += 1) {
-          if (i === j) continue
-          const dx = px[j] - xi
-          const dy = py[j] - yi
-          const d2 = dx * dx + dy * dy
-          if (d2 >= neighRadiusSq || d2 < 0.01) continue
-          if (d2 < sepRadiusSq) {
-            const inv = 1 / Math.sqrt(d2)
-            sepX -= dx * inv
-            sepY -= dy * inv
-          }
-          if (cluster[j] === cluster[i] || meshW < 0.45) {
-            aliX += vx[j]
-            aliY += vy[j]
-            cohX += px[j]
-            cohY += py[j]
-            nCount += 1
-          }
-        }
-
-        let ax = sepX * (0.095 + 0.04 * flockW)
-        let ay = sepY * (0.095 + 0.04 * flockW)
-
-        if (nCount > 0) {
-          const inv = 1 / nCount
-          const aliGain = (0.042 + velBoost * 0.045) * (0.4 + 0.6 * flockW)
-          const cohGain = 0.0024 * flockW * (1 - meshW * 0.45)
-          ax += (aliX * inv - u) * aliGain + (cohX * inv - xi) * cohGain
-          ay += (aliY * inv - v) * aliGain + (cohY * inv - yi) * cohGain
-        }
-
-        /* 2 · scatter regime: gentle drift around dispersed home coordinates */
-        if (scatterW > 0.01) {
-          const driftX = homeX[i] + Math.cos(clock * 0.7 + phase[i]) * 22
-          const driftY = homeY[i] + Math.sin(clock * 0.6 + phase[i]) * 18
-          ax += (driftX - xi) * 0.0038 * scatterW
-          ay += (driftY - yi) * 0.0038 * scatterW
-        }
-
-        /* 3 · flocking regime: scroll-scrubbed curl flow + murmuration ribbon */
-        if (flockW > 0.05 && meshW < 0.82) {
-          const blend = flockW * (1 - meshW * 0.85)
-          const fieldAng =
-            Math.sin(xi * 0.011 + p * 6.4 + clock * 0.55) * 1.6 +
-            Math.cos(yi * 0.015 - p * 5.2 + clock * 0.45) * 1.4
-          ax += Math.cos(fieldAng) * 0.055 * blend + (ribbonX - xi) * 0.0013 * blend
-          ay += Math.sin(fieldAng) * 0.055 * blend + (ribbonY - yi) * 0.0013 * blend
-        }
-
-        /* 4 · mesh / routing regime: self-organise around the 4 capability hubs */
-        if (meshW > 0.01) {
-          const c = cluster[i]
-          /* when a domain is focused, half of every neighbouring flock routes in to reinforce it */
-          const rally = focus >= 0 && (c === focus || i % 2 === 0)
-          const hub = rally ? hubs[focus] : hubs[c]
-          const dx = hub.x - xi
-          const dy = hub.y - yi
-          const dist = Math.hypot(dx, dy) || 1
-          const targetR = rally && c !== focus ? orbitDist * 1.38 : orbitDist
-          const radial = (dist - targetR) * 0.0068 * meshW
-          ax += (dx / dist) * radial
-          ay += (dy / dist) * radial
-          /* tangential swirl keeps every cluster alive and breathing */
-          const spin = (c % 2 === 0 ? 1 : -1) * (rally ? 0.095 : 0.065) * meshW
-          ax += (-dy / dist) * spin
-          ay += (dx / dist) * spin
-        }
-
-        /* 5 · exit stream: calm rightward/upward laminar wake past the section */
-        if (streamW > 0.01) {
-          const waveY = Math.sin(xi * 0.014 + clock * 1.4 + phase[i] * 0.4) * 0.65
-          ax += (2.1 - u) * 0.045 * streamW
-          ay += (waveY - 0.35 - v) * 0.045 * streamW
-        }
-
-        /* 6 · scroll-velocity murmuration wave: scrolling drives real flock momentum */
-        if (absVel > 0.08) {
-          const wave = Math.sin(xi * 0.016 + phase[i] * 0.5 + clock * 2.4)
-          ax += scrollVel * 0.032 + wave * absVel * 0.024
-          ay += -scrollVel * 0.022 * Math.cos(yi * 0.02 + phase[i])
-        }
-
-        /* 7 · pointer vortex: soft tangential orbit + gentle magnetic draw */
-        if (pointer.active) {
-          const dx = pointer.x - xi
-          const dy = pointer.y - yi
-          const d2 = dx * dx + dy * dy
-          if (d2 < 145 * 145 && d2 > 9) {
-            const dist = Math.sqrt(d2)
-            const falloff = 1 - dist / 145
-            const pull = dist > 42 ? 0.09 : -0.14
-            ax += (dx / dist) * pull * falloff + (-dy / dist) * 0.16 * falloff
-            ay += (dy / dist) * pull * falloff + (dx / dist) * 0.16 * falloff
-          }
-        }
-
-        /* soft wall containment so the flock curves smoothly back inside the plot */
-        const pad = 22
-        if (xi < pad && streamW < 0.5) ax += (pad - xi) * 0.022
-        else if (xi > width - pad && streamW < 0.5) ax -= (xi - (width - pad)) * 0.022
-        if (yi < pad) ay += (pad - yi) * 0.022
-        else if (yi > height - pad) ay -= (yi - (height - pad)) * 0.022
-
-        const scale = dt * 60
-        u += ax * scale
-        v += ay * scale
-
-        /* speed floor + ceiling keep motion fluid without jitter or stalling */
-        const spd = Math.hypot(u, v) || 0.001
-        const maxSpd = 2.25 + velBoost * 1.75 + (pointer.active ? 0.45 : 0)
-        const minSpd = 0.42
-        if (spd > maxSpd) {
-          u = (u / spd) * maxSpd
-          v = (v / spd) * maxSpd
-        } else if (spd < minSpd) {
-          u = (u / spd) * minSpd
-          v = (v / spd) * minSpd
-        }
-
-        let nx = xi + u * scale
-        let ny = yi + v * scale
-        /* wrap horizontally in the exit stream so laminar flow stays seamless */
-        if (streamW > 0.5) {
-          px[i] = nx > width + 8 ? -6 : nx < -10 ? width + 4 : nx
-        } else {
-          px[i] = clamp(nx, 4, width - 4)
-        }
-        py[i] = clamp(ny, 6, height - 6)
-        vx[i] = u
-        vy[i] = v
-      }
-
-      const pal = PALETTES[theme] || PALETTES.light
-      ctx.clearRect(0, 0, width, height)
-      drawGrid(pal)
-      drawBackbone(pal, meshW, focus, clock)
-      drawAgentsAndEdges(pal, Math.max(flockW, meshW), velBoost, focus)
-
+    const stepAndPaint = (dt) => {
+      step(dt)
+      paint()
       /* update HUD directly — zero React re-renders on scroll */
-      const label = phaseName(p, focus)
-      if (label !== lastPhaseLabel && phaseRef.current) {
-        lastPhaseLabel = label
+      const { activeIndex: focusLive, pinnedIndex: pinned } = stateRef.current
+      const focus = pinned >= 0 ? pinned : focusLive
+      const label = phaseName(progress, focus)
+      if (label !== phaseRef.current?.textContent && phaseRef.current) {
         phaseRef.current.textContent = label
       }
       if (meterRef.current) {
-        meterRef.current.style.transform = `scaleX(${p.toFixed(3)})`
+        meterRef.current.style.transform = `scaleX(${progress.toFixed(3)})`
       }
     }
 
@@ -685,25 +523,19 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
       if (!inView || hidden || isReduced()) return
       const dt = prevTs ? clamp((ts - prevTs) / 1000, 0.004, 0.05) : 1 / 60
       prevTs = ts
-      /* one layout read per frame, not one per scroll event */
-      if (scrollDirty) {
-        scrollDirty = false
-        measureScroll()
-      }
-      step(dt)
+      measureScroll()
+      stepAndPaint(dt)
       rafId = window.requestAnimationFrame(loop)
     }
 
     const start = () => {
+      stop()
       if (isReduced()) {
-        stop()
         drawStatic()
         return
       }
-      if (!rafId && inView && !hidden) {
-        prevTs = 0
-        rafId = window.requestAnimationFrame(loop)
-      }
+      prevTs = 0
+      rafId = window.requestAnimationFrame(loop)
     }
 
     const stop = () => {
@@ -713,89 +545,77 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
       }
     }
 
-    const onScroll = () => {
-      scrollDirty = true
-      if (!isReduced()) start()
-    }
-
-    const onTheme = (event) => {
-      theme = event.detail ?? getTheme()
-      if (isReduced()) drawStatic()
-    }
-
-    const onVisibility = () => {
-      hidden = document.hidden
-      if (hidden) stop()
-      else start()
-    }
-
+    /* --- inputs ------------------------------------------------------------ */
     const onPointerMove = (event) => {
       const rect = canvas.getBoundingClientRect()
       pointer.x = event.clientX - rect.left
       pointer.y = event.clientY - rect.top
       pointer.active = true
     }
-
     const onPointerLeave = () => {
       pointer.active = false
+      pointer.x = -1e4
+      pointer.y = -1e4
     }
-
-    resize()
-    measureScroll()
-    smoothP = targetP
-
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null
-    if (ro) ro.observe(canvas)
-    else window.addEventListener('resize', resize, { passive: true })
-
-    const io = typeof IntersectionObserver === 'function'
-      ? new IntersectionObserver(
-          (entries) => {
-            inView = entries.some((e) => e.isIntersecting)
-            if (inView) {
-              measureScroll()
-              start()
-            } else {
-              stop()
-            }
-          },
-          { rootMargin: '140px 0px 140px 0px', threshold: 0 }
-        )
-      : null
-    if (io) io.observe(sectionRef?.current || canvas)
-
-    const onMotion = () => {
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (!hidden && inView && !rafId) start()
+      else if (hidden) stop()
+    }
+    const onThemeOrReduce = () => {
       if (isReduced()) {
         stop()
         drawStatic()
-      } else {
+      } else if (inView && !hidden && !rafId) {
         start()
       }
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('f31:theme', onTheme)
+    let hidden = document.hidden
+    let inView = true
+
+    const mo = new MutationObserver(() => onThemeOrReduce())
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] })
+
+    const io = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              inView = entry.isIntersecting
+              if (inView && !hidden && !rafId) start()
+              else stop()
+            }
+          },
+          { rootMargin: '80px 0px' }
+        )
+      : null
+    if (io) io.observe(sectionRef?.current || canvas)
+
+    measure()
+    measureScroll()
+    canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerleave', onPointerLeave)
     document.addEventListener('visibilitychange', onVisibility)
-    canvas.addEventListener('pointermove', onPointerMove, { passive: true })
-    canvas.addEventListener('pointerleave', onPointerLeave, { passive: true })
-    motionMq?.addEventListener?.('change', onMotion)
+    window.addEventListener('f31:theme', onThemeOrReduce)
+    const onResize = () => {
+      measure()
+      if (isReduced()) drawStatic()
+    }
+    window.addEventListener('resize', onResize)
 
     start()
 
     return () => {
       stop()
-      gridCanvas = null
-      ro?.disconnect()
+      mo.disconnect()
       io?.disconnect()
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('f31:theme', onTheme)
-      document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerleave', onPointerLeave)
-      motionMq?.removeEventListener?.('change', onMotion)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('f31:theme', onThemeOrReduce)
+      window.removeEventListener('resize', onResize)
     }
-  }, [sectionRef, groups])
+  }, [groups, sectionRef])
 
   /* redraw immediately if reduced motion is on and user clicks a domain chip */
   useEffect(() => {
@@ -815,8 +635,6 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
       </div>
       <div className="swarm__hud">
         <span className="swarm__state" aria-hidden="true">
-          <span className="swarm__pulse" />
-          <b>[swarm]</b>
           <span ref={phaseRef}>flocking</span>
           <span className="swarm__hint">· scroll to converge, select a domain to route</span>
         </span>

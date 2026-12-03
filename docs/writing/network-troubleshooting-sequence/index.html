@@ -8,7 +8,7 @@
     <meta name="author" content="Felix Odhiambo" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://fellow3-1.github.io/Fellow3-1/writing/network-troubleshooting-sequence/" />
-    <meta name="theme-color" content="#f6f6f3" />
+    <meta name="theme-color" content="#f7f9fa" />
     <meta property="og:url" content="https://fellow3-1.github.io/Fellow3-1/writing/network-troubleshooting-sequence/" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="A practical network troubleshooting sequence" />
@@ -30,7 +30,7 @@
       rel="preload"
       as="font"
       type="font/woff2"
-      href="../../assets/fonts/inter-latin-400-normal.woff2"
+      href="../../assets/fonts/literata-latin-400-normal.woff2"
       crossorigin
     />
     <link rel="stylesheet" href="../../assets/post.css" />
@@ -88,7 +88,7 @@ try {
   if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.theme = t;
   if (t === "dark") {
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0d060b");
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#101a1f");
   }
 } catch (e) {
   document.documentElement.dataset.theme = "light";
@@ -98,7 +98,7 @@ try {
   <body>
     <div class="wrap">
       <header class="bar">
-        <a class="bar__brand" href="../../"><b>$</b> Felloh 3.1</a>
+        <a class="bar__brand" href="../../">Felloh 3.1</a>
         <nav class="bar__links" aria-label="Page">
           <a href="../../#writing">all notes</a>
           <a href="../../#contact">contact</a>
@@ -115,7 +115,7 @@ try {
       </header>
       <main>
         <article class="note">
-          <p class="logmark"><b>[log]</b> writing · networking</p>
+          <p class="note__meta">writing · networking</p>
           <h1>A practical network troubleshooting sequence</h1>
           <p class="note__meta">
             <span class="note__rule" aria-hidden="true"></span>
@@ -126,7 +126,7 @@ try {
             <p>Start by confirming the scope: one device, one VLAN, one site or a wider outage. Check link state and addressing, then gateway reachability, DNS resolution, route selection and the destination service.</p>
             <p>Record the exact tests and timestamps. Avoid changing several network variables at once; isolate the fault and verify the fix from an affected endpoint.</p>
           </div>
-          <a class="note__back" href="../../#writing">← back to the log</a>
+          <a class="note__back" href="../../#writing">Back to the notes</a>
         </article>
       </main>
       <footer class="foot">
@@ -140,7 +140,7 @@ document.getElementById("theme-flip").addEventListener("click", function () {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("f31-theme", next); } catch (e) {}
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#0d060b" : "#f6f6f3");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#101a1f" : "#f7f9fa");
   this.setAttribute("aria-label", next === "dark" ? "Switch to light mode" : "Switch to dark mode");
 });
 </script>

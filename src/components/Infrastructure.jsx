@@ -1,23 +1,24 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { infrastructure } from '../data/content.js'
 import SwarmField from './SwarmField.jsx'
 
+/* Four capability domains. The swarm above is the section's picture: a live
+   field where each domain keeps its own colour, so the chips, the canvas and
+   the rows below read as one system. Rows are set on the page with space and
+   a tone step when active — no boxes. */
 export default function Infrastructure() {
-  const sectionRef = useRef(null)
   const [pinned, setPinned] = useState(-1)
   const [hovered, setHovered] = useState(-1)
 
   const activeIndex = hovered >= 0 ? hovered : pinned
 
   return (
-    <section className="section" id="infrastructure" ref={sectionRef}>
+    <section className="section" id="infrastructure">
       <div className="wrap">
-        <p className="logmark" data-reveal><b>[log]</b> 03 · infrastructure</p>
         <h2 className="head" data-reveal>{infrastructure.heading}</h2>
-        <p className="infra__intro" data-reveal>{infrastructure.intro}</p>
+        <p className="infra__intro" data-reveal style={{ '--rd': '80ms' }}>{infrastructure.intro}</p>
 
         <SwarmField
-          sectionRef={sectionRef}
           groups={infrastructure.groups}
           activeIndex={activeIndex}
           pinnedIndex={pinned}
@@ -51,9 +52,9 @@ export default function Infrastructure() {
                 <div className="infra__card-top">
                   <span className="infra__code" aria-hidden="true">
                     <span className="infra__dot" />
-                    {String(index + 1).padStart(2, '0')} · {group.code}
+                    {group.code}
                   </span>
-                  {/* the card itself is click-only; this is the keyboard route to
+                  {/* the row itself is click-only; this is the keyboard route to
                       the same pin toggle, and it carries the real label */}
                   <button
                     type="button"
@@ -65,7 +66,7 @@ export default function Infrastructure() {
                       setPinned((cur) => (cur === index ? -1 : index))
                     }}
                   >
-                    <span aria-hidden="true">{pinned === index ? '◉' : '◎'}</span>
+                    <span className="infra__dot" aria-hidden="true" />
                   </button>
                 </div>
                 <h3>{group.title}</h3>

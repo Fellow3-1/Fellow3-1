@@ -1,41 +1,48 @@
 /* Felloh 3.1 · standalone writing pages.
-   Self-contained: the same tokens and gradient as the main sheet, nothing
-   more than a note needs. */
+   Self-contained: the same tokens and the same Literata setting as the main
+   sheet, nothing more than a note needs. */
 
-/* Inter, self-hosted latin subset (shared with the main sheet) */
+/* Literata, self-hosted latin subset (shared with the main sheet) */
 @font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('fonts/inter-latin-300-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Inter';
+  font-family: 'Literata';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('fonts/inter-latin-400-normal.woff2') format('woff2');
+  src: url('fonts/literata-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Literata';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('fonts/inter-latin-500-normal.woff2') format('woff2');
+  src: url('fonts/literata-latin-500-normal.woff2') format('woff2');
 }
 
-/* metric-compatible fallback, same as the main sheet, so a slow font swap
-   does not reflow the note */
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial');
-  ascent-override: 90.2%;
-  descent-override: 22.48%;
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/literata-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/literata-latin-400-italic.woff2') format('woff2');
+}
+
+/* metric stand-in so a slow font swap does not reflow the note */
+@font-face {
+  font-family: 'Literata Fallback';
+  src: local('Georgia');
+  ascent-override: 92%;
+  descent-override: 22%;
   line-gap-override: 0%;
-  size-adjust: 107.4%;
+  size-adjust: 106%;
 }
 
 *,
@@ -47,51 +54,49 @@
 
 /* tokens:sync:start — generated from src/index.css by scripts/sync-post-css.mjs */
 :root {
-  --paper: #f6f6f3;
-  --card: #ffffff;
-  --well: #ededeb;
-  --ink: #111318;
-  --mut: #5f6068;
-  --line: rgba(17, 19, 24, 0.08);
-  --line-strong: rgba(17, 19, 24, 0.18);
-  --nav-bg: rgba(246, 246, 243, 0.84);
-  --accent: #ff488b;
-  --go: #0e7a48;
-  /* focus ring: clears 3:1 against the paper, where accent pink does not */
-  --focus: #7b3f97;
-  /* the site gradient: accent pink, bridged through violet, into the
-     "go" green — the same pairing the favicon and the artwork use */
-  --iris: #8650a0;
-  --grad: linear-gradient(180deg, var(--accent) 0%, var(--iris) 50%, var(--go) 100%);
-  --grad-x: linear-gradient(90deg, var(--accent) 0%, var(--iris) 50%, var(--go) 100%);
+  --paper: #f7f9fa;
+  --card: #ecf0f2;
+  --well: #e0e7ea;
+  --ink: #1f3038;
+  --mut: #5c6b73;
+  --line: rgba(31, 48, 56, 0.16);
+  --line-strong: rgba(31, 48, 56, 0.34);
+  --nav-bg: #f7f9fa;
+  --accent: #0d7480;
+  --go: #2f6e4f;
+  --bad: #9e2a2b;
+  --focus: #0d7480;
+  --field: #ffffff;
 
-  --fs-1: 14px;
-  --fs-2: clamp(16px, 1.1vw + 12px, 19px);
-  --fs-3: clamp(24px, 2.4vw + 10px, 36px);
-  --fs-4: clamp(34px, 4vw + 8px, 56px);
-  --fs-5: clamp(52px, 7.6vw, 108px);
+  --fs-1: 13.5px;
+  --fs-2: clamp(16.5px, 0.5vw + 15px, 18.5px);
+  --fs-3: clamp(20px, 0.9vw + 16px, 25px);
+  --fs-4: clamp(28px, 2.2vw + 18px, 44px);
+  --fs-5: clamp(44px, 4.6vw + 14px, 72px);
 
   --px: clamp(20px, 4vw, 48px);
-  --radius: 14px;
-  --sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --nav-h: 64px;
+  --radius: 0px;
+  --sans: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
 
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme='dark'] {
-  --paper: #0d060b;
-  --card: #170f16;
-  --well: #221527;
-  --ink: #f3edf2;
-  --mut: #a795a6;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.22);
-  --nav-bg: rgba(13, 6, 11, 0.82);
-  --accent: #ff5796;
-  --go: #3bdb84;
-  --iris: #9b68c9;
-  --focus: #ff9cc2;
+  --paper: #101a1f;
+  --card: #17242b;
+  --well: #1f3038;
+  --ink: #e9eff1;
+  --mut: #9fb1b9;
+  --line: rgba(233, 239, 241, 0.14);
+  --line-strong: rgba(233, 239, 241, 0.32);
+  --nav-bg: #101a1f;
+  --accent: #56b8c2;
+  --go: #74c79a;
+  --bad: #e08b8b;
+  --focus: #56b8c2;
+  --field: #16232a;
 }
 /* tokens:sync:end */
 
@@ -102,6 +107,8 @@ html[data-theme='dark'] {
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 48, 56, 0.34) var(--paper);
 }
 
 body {
@@ -120,28 +127,6 @@ body {
   color: var(--paper);
 }
 
-/* the scrollbar wears the site gradient here too */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(95, 96, 104, 0.55) var(--paper);
-  scrollbar-color: var(--iris) var(--paper);
-}
-
-::-webkit-scrollbar {
-  width: 12px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--paper);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--iris);
-  background: var(--grad);
-  border: 3px solid var(--paper);
-  border-radius: 999px;
-}
-
 a {
   color: inherit;
 }
@@ -152,7 +137,7 @@ a {
   padding-inline: var(--px);
 }
 
-/* top bar */
+/* top bar: a plain row, no chrome */
 .bar {
   display: flex;
   align-items: center;
@@ -163,16 +148,9 @@ a {
 
 .bar__brand {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
+  letter-spacing: -0.01em;
   text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.bar__brand b {
-  color: var(--go);
-  font-weight: 600;
 }
 
 .bar__links {
@@ -192,25 +170,23 @@ a {
   color: var(--ink);
 }
 
-/* theme toggle, same track-and-orb as the main sheet */
+/* theme toggle: same flat track-and-knob as the main sheet */
 .nav__theme {
   appearance: none;
   border: 0;
   background: transparent;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 999px;
+  padding: 6px;
 }
 
 .nav__theme-orb {
   display: block;
-  width: 36px;
+  width: 38px;
   height: 20px;
   position: relative;
   border-radius: 999px;
   background: var(--well);
-  box-shadow: inset 0 0 0 1px rgba(95, 96, 104, 0.35);
-  transition: background 300ms ease, box-shadow 300ms ease;
+  transition: background 300ms ease;
 }
 
 .nav__theme-orb::after {
@@ -221,18 +197,13 @@ a {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--iris));
-  transition: transform 300ms var(--ease-out), background 300ms ease;
-}
-
-[data-theme='dark'] .nav__theme-orb {
-  background: #241627;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background: var(--ink);
+  transition: transform 300ms var(--ease-out);
 }
 
 [data-theme='dark'] .nav__theme-orb::after {
-  transform: translateX(16px);
-  background: linear-gradient(135deg, var(--iris), var(--go));
+  transform: translateX(18px);
+  background: var(--accent);
 }
 
 .nav__theme:focus-visible,
@@ -246,27 +217,11 @@ a:focus-visible {
   padding-block: clamp(48px, 9vh, 96px) clamp(64px, 10vh, 110px);
 }
 
-.note .logmark {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  font-size: var(--fs-1);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--mut);
-  margin-bottom: 10px;
-}
-
-.note .logmark b {
-  color: var(--accent);
-  font-weight: 600;
-}
-
 .note h1 {
-  font-size: var(--fs-3);
+  font-size: var(--fs-4);
   font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
@@ -280,14 +235,6 @@ a:focus-visible {
   flex-wrap: wrap;
 }
 
-.note__rule {
-  width: 44px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--iris);
-  background: var(--grad-x);
-}
-
 .note__body {
   margin-top: 28px;
   display: grid;
@@ -298,10 +245,9 @@ a:focus-visible {
   max-width: 68ch;
 }
 
-/* the bold lead-ins in "What went wrong"; Inter 500 is the heaviest face the
-   page loads, so strong stays at 500 instead of a synthesised 700 */
+/* the bold lead-ins in "What went wrong" */
 .note__body strong {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -350,9 +296,9 @@ a:focus-visible {
   :root {
     --paper: #ffffff;
     --card: #ffffff;
-    --well: #f4f4f1;
-    --ink: #111318;
-    --mut: #5f6068;
+    --well: #f2f4f5;
+    --ink: #1f3038;
+    --mut: #5c6b73;
   }
 
   .bar__links,
@@ -374,9 +320,9 @@ a:focus-visible {
 
 .note__section h2 {
   font-size: var(--fs-3);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -406,18 +352,13 @@ a:focus-visible {
 }
 
 .note__list li {
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-}
-
-.note__list li:first-child {
-  border-top: 0;
+  padding: 22px 0;
 }
 
 .note__list-link {
   font-size: var(--fs-3);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
   color: var(--ink);
   text-decoration: none;
@@ -435,6 +376,5 @@ a:focus-visible {
 
 .note__list-meta {
   font-size: 13px;
-  letter-spacing: 0.04em;
   color: var(--mut);
 }

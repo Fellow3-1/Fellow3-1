@@ -43,7 +43,7 @@ export default class ErrorBoundary extends Component {
             margin: 0,
           }}
         >
-          Felloh 3.1 · engineering log
+          Felloh 3.1 · Software & IT Systems Engineer
         </p>
         <h1 style={{ fontSize: 'clamp(1.6rem, 5vw, 2.4rem)', lineHeight: 1.15, margin: '0.6rem 0 1rem' }}>
           The page hit an error while rendering.
