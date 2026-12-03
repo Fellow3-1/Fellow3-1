@@ -39,8 +39,11 @@ export const hero = {
   tagline: 'Software engineer working across web and mobile applications, payment integrations, systems administration and network infrastructure.',
   note: 'Based in Nairobi, Kenya · public work and technical capabilities, with private details omitted',
   now: {
-    /* one quiet availability line under the hero note, no location prefix or clock */
-    status: 'open to software engineering, systems, infrastructure and networking opportunities',
+    /* the availability statement: a weighted lead-in plus the domains,
+       one line under the hero note, no location prefix or clock. The two
+       halves render as one sentence. */
+    lead: 'open to',
+    status: 'software engineering, systems, infrastructure and networking opportunities',
   },
   links: [
     { label: 'GitHub', href: 'https://github.com/Fellow3-1' },

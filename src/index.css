@@ -2339,25 +2339,21 @@ main .section::before {
 }
 
 /* 18 · the availability line: standing status */
+/* the availability statement. It used to be a whisper: 13px, muted, and a
+   breathing green dot doing all the signalling. The dot is gone; the line
+   now carries its own weight — body size, full ink, and a weighted lead-in
+   so "open to" is the first thing a scanning recruiter reads. */
 .hero__now {
-  margin-top: 18px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--fs-1);
+  margin-top: 20px;
+  font-size: var(--fs-2);
   line-height: 1.5;
-  color: var(--mut);
-  max-width: 60ch;
+  color: var(--ink);
+  max-width: 52ch;
+  text-wrap: pretty;
 }
 
-.hero__now-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 0.46em;
-  flex: none;
-  border-radius: 50%;
-  background: var(--go);
-  animation: dot-breathe 2.4s ease-in-out infinite;
+.hero__now strong {
+  font-weight: 600;
 }
 
 /* 19 · word of mouth */
