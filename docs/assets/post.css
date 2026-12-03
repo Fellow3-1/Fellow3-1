@@ -73,7 +73,7 @@
 
   --px: clamp(20px, 4vw, 48px);
   --radius: 14px;
-  --sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Inter Fallback', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

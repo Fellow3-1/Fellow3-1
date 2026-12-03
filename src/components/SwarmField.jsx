@@ -323,7 +323,7 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
 
       /* hub anchor rings + monospace-spaced codes */
       const ringBase = width < 580 ? 22 : 30
-      ctx.font = '600 10.5px Inter, ui-sans-serif, system-ui, sans-serif'
+      ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
 

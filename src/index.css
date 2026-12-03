@@ -1,11 +1,15 @@
 /* Felloh 3.1 · engineering log.
    Light paper, fixed nav, log-line section markers, numbered entries.
    Flat paper fields; the brand gradient lives on the chrome —
-   scrollbar, progress bar and the nav marker. Inter one family. */
+   scrollbar, progress bar and the nav marker. One type family: Apple's
+   system faces first, self-hosted Inter beneath for every other platform. */
 
 /* 1 · load + reset */
 /* Inter, self-hosted: latin subset, three weights, SIL OFL 1.1
-   (see assets/fonts/OFL.txt). No third-party font host on the critical path. */
+   (see assets/fonts/OFL.txt). No third-party font host on the critical
+   path. Inter sits beneath Apple's system faces in the stack: it is the
+   closest web analogue to San Francisco, so the site reads the same on
+   every platform that is not an Apple one. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -98,7 +102,7 @@ img {
 
   --px: clamp(20px, 4vw, 48px);
   --radius: 14px;
-  --sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Inter Fallback', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

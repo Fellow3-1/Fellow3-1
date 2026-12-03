@@ -54,8 +54,11 @@
     <!-- structured data is generated from src/data/content.js at build time -->
     <!--structured-data-->
 
-    <!-- Inter is the only face on the page (300 display, 400 text, 500 emphasis).
-         Self-hosted latin subset: one preload, no third-party round trip. -->
+    <!-- Type: Apple devices render the site in their own system faces
+         (San Francisco) and need no download. Everywhere else the page
+         falls to self-hosted Inter (300/400/500, latin subset, OFL 1.1):
+         the closest web analogue to San Francisco. This preload serves
+         those platforms; no third-party font host on the critical path. -->
     <link
       rel="preload"
       as="font"
@@ -148,7 +151,7 @@
         padding: clamp(3rem, 10vh, 7rem) 1.5rem 4rem;
         background: #f6f6f3;
         color: #111318;
-        font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
         line-height: 1.6;
       }
       .nosheet a { color: #111318; text-decoration: underline; }
