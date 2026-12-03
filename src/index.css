@@ -122,7 +122,9 @@ body {
 
 ::selection {
   background: var(--ink);
-  color: #ffffff;
+  /* var(--paper), not #fff: in the dark theme --ink is the light colour,
+     and white-on-light selection text is invisible */
+  color: var(--paper);
 }
 
 /* the scrollbar, dressed in the same sheet: paper track, and a thumb
@@ -276,41 +278,6 @@ html.js [data-reveal][data-reveal-in] {
 
 .alink:hover svg {
   transform: translate(3px, -3px);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 13px 24px;
-  background: var(--ink);
-  color: #ffffff;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    transform 220ms var(--ease-out),
-    background 220ms ease;
-  will-change: transform;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-  background: #2a2f3d;
-}
-
-.btn:active {
-  transform: translateY(0) scale(0.98);
-  transition-duration: 110ms;
-}
-
-.btn[disabled] {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
 }
 
 /* stack tags: flat pills */
@@ -2261,6 +2228,7 @@ html.js .infra__grid.has-focus .infra__card[data-reveal-in]:not(.is-active) {
 
 /* keyboard route to the same pin toggle the card click performs */
 .infra__pin {
+  position: relative;
   appearance: none;
   border: 0;
   background: transparent;
@@ -2272,6 +2240,16 @@ html.js .infra__grid.has-focus .infra__card[data-reveal-in]:not(.is-active) {
   cursor: pointer;
   border-radius: 6px;
   transition: color 180ms ease;
+}
+
+/* the glyph alone is a ~23x19 tap target; the invisible overlay grows it
+   past the 24px accessibility minimum without moving a pixel of layout.
+   A stray tap in the overlap lands on the pin or the card, and both do the
+   same thing, so the extra area cannot misfire. */
+.infra__pin::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
 }
 
 .infra__pin:hover {
@@ -2527,12 +2505,17 @@ html.theming .swarm__hud,
 html.theming .swarm__chip,
 html.theming .snake,
 html.theming .flow,
-html.theming .entry__num-cell,
-html.theming .slip__card,
-html.theming .field :is(input, textarea) {
+/* the whole sheet crossfades during the brief window: a flip used to snap
+   every surface at once while three card types faded, which read as a glitch
+   rather than a change of lights. Visitors with reduced motion never get the
+   window at all (flipTheme skips the class). */
+html.theming *,
+html.theming *::before,
+html.theming *::after {
   transition:
     background-color 320ms ease,
-    border-color 320ms ease;
+    border-color 320ms ease,
+    color 320ms ease;
 }
 
 /* 21 · lights out: joker-neon. Plum-black sheet, the muse's own backdrop,
