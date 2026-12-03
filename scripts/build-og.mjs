@@ -30,6 +30,10 @@ convert([join(WORK, 'a.png'), join(WORK, 'b.png'), '+append', join(WORK, 'grad.p
 const card = ({ slug, kicker, title, line }) => {
   const out = join(OUT, `${slug}.png`)
   const type = join(WORK, `${slug}-title.png`)
+  /* the blurb runs on one line and must not reach the domain label at the
+     bottom right: clip it with an ellipsis instead of letting it run off
+     the canvas or collide with the label */
+  const blurb = line.length > 66 ? `${line.slice(0, 63).trimEnd()}…` : line
 
   /* the title wraps inside a 1040px column */
   convert([
@@ -53,7 +57,7 @@ const card = ({ slug, kicker, title, line }) => {
     '-font', join(FONTS, 'Inter-400.ttf'),
     '-pointsize', '24',
     '-fill', MUTED,
-    '-annotate', '+80+560', line,
+    '-annotate', '+80+560', blurb,
     '-gravity', 'SouthEast',
     '-font', join(FONTS, 'Inter-500.ttf'),
     '-pointsize', '22',
