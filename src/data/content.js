@@ -250,7 +250,7 @@ export const footer = {
     { label: 'Contact', href: '#contact' },
   ],
   hygienic: ['No public employment or client records', 'No private project screenshots or infrastructure diagrams', 'Public code links are provided for independent review', 'Location: Nairobi, Kenya'],
-  colophon: ['Engineering portfolio', 'Public work, private employment details', 'Photographs by Felix Odhiambo'],
+  colophon: ['Engineering portfolio', 'Public work, private employment details'],
   line: '© 2026 Felloh 3.1 · Felix Odhiambo · Nairobi, Kenya',
   muse: 'the muse keeps the favicon warm',
 }
