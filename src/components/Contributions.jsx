@@ -45,13 +45,22 @@ export default function Contributions() {
   return (
     <section className="section" id="contributions">
       <div className="wrap">
+        <p className="logmark" data-reveal>
+          <b>[log]</b> 06 · contributions
+        </p>
         <h2 className="head" data-reveal>
-          The contribution snake
+          The contribution snake_
         </h2>
-        <div className="snake" data-reveal>
+        <div className="snake macwin" data-reveal>
+          <div className="macwin__chrome" aria-hidden="true">
+            <span className="slip__light slip__light--red" />
+            <span className="slip__light slip__light--amber" />
+            <span className="slip__light slip__light--green" />
+            <span className="macwin__title">contributions.app</span>
+          </div>
           {failed ? (
             <p className="snake__note">
-              The snake is between runs and no snapshot is reachable. The honest grid
+              [pending] the snake is between runs and no snapshot is reachable. The honest grid
               lives at{' '}
               <a className="alink" href={brand.repoUrl} target="_blank" rel="noreferrer">
                 {brand.repo}

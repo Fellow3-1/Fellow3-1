@@ -21,16 +21,16 @@ export default function CommandPalette() {
 
   const items = useMemo(
     () => [
-      { id: 'sec-top', group: 'Sections', label: 'Top', hint: '#top', href: '#top' },
-      { id: 'sec-work', group: 'Sections', label: 'Selected work', hint: '#work', href: '#work' },
-      { id: 'sec-infra', group: 'Sections', label: 'Infrastructure', hint: '#infrastructure', href: '#infrastructure' },
-      { id: 'sec-approach', group: 'Sections', label: 'Engineering approach', hint: '#approach', href: '#approach' },
-      { id: 'sec-writing', group: 'Sections', label: 'Technical notes', hint: '#writing', href: '#writing' },
-      { id: 'sec-contrib', group: 'Sections', label: 'Contributions', hint: '#contributions', href: '#contributions' },
-      { id: 'sec-faq', group: 'Sections', label: 'Frequently asked', hint: '#faq', href: '#faq' },
-      { id: 'sec-together', group: 'Sections', label: 'Working together', hint: '#testimonials', href: '#testimonials' },
-      { id: 'sec-about', group: 'Sections', label: 'Profile & skills', hint: '#about', href: '#about' },
-      { id: 'sec-contact', group: 'Sections', label: 'Contact', hint: '#contact', href: '#contact' },
+      { id: 'sec-top', group: 'Sections', label: 'Top · Hero', hint: '#top', href: '#top' },
+      { id: 'sec-work', group: 'Sections', label: '02 · Selected work', hint: '#work', href: '#work' },
+      { id: 'sec-infra', group: 'Sections', label: '03 · Infrastructure & swarm', hint: '#infrastructure', href: '#infrastructure' },
+      { id: 'sec-approach', group: 'Sections', label: '04 · Engineering approach', hint: '#approach', href: '#approach' },
+      { id: 'sec-writing', group: 'Sections', label: '05 · Technical notes', hint: '#writing', href: '#writing' },
+      { id: 'sec-contrib', group: 'Sections', label: '06 · Contribution snake', hint: '#contributions', href: '#contributions' },
+      { id: 'sec-faq', group: 'Sections', label: '07 · Frequently asked', hint: '#faq', href: '#faq' },
+      { id: 'sec-together', group: 'Sections', label: '08 · Working together', hint: '#testimonials', href: '#testimonials' },
+      { id: 'sec-about', group: 'Sections', label: '09 · Profile & skills', hint: '#about', href: '#about' },
+      { id: 'sec-contact', group: 'Sections', label: '10 · Contact & receipt', hint: '#contact', href: '#contact' },
       ...log.entries.map((entry) => ({
         id: `repo-${entry.num}`,
         group: 'Repositories',
@@ -235,7 +235,21 @@ export default function CommandPalette() {
       }}
     >
       <div className="cmdk__panel">
+        <div className="cmdk__chrome">
+          <button
+            type="button"
+            className="slip__light slip__light--red cmdk__close"
+            onClick={close}
+            aria-label="Close quick navigation"
+          />
+          <span className="slip__light slip__light--amber" aria-hidden="true" />
+          <span className="slip__light slip__light--green" aria-hidden="true" />
+          <span className="cmdk__title">jump.app</span>
+          <kbd className="cmdk__esc">esc</kbd>
+        </div>
+
         <div className="cmdk__bar">
+          <span className="cmdk__prompt" aria-hidden="true">$</span>
           <input
             ref={inputRef}
             type="text"
@@ -253,14 +267,6 @@ export default function CommandPalette() {
             }}
             onKeyDown={onInputKeyDown}
           />
-          <button
-            type="button"
-            className="cmdk__close"
-            onClick={close}
-            aria-label="Close quick navigation"
-          >
-            esc
-          </button>
         </div>
 
         <ul className="cmdk__list" id="cmdk-list" role="listbox" aria-label="Commands">

@@ -35,7 +35,7 @@ export function buildJsonLd() {
         '@type': 'WebSite',
         '@id': `${SITE}/#website`,
         url: `${SITE}/`,
-        name: `${brand.name} · software and IT systems`,
+        name: `${brand.name} · engineering log`,
         inLanguage: 'en',
         publisher: { '@id': `${SITE}/#person` },
       },

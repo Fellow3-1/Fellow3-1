@@ -9,13 +9,11 @@ function FlowArrow() {
   )
 }
 
-/* One public repository, set as an editorial record: the name carries the
-   row, the facts sit in tabular figures, the reasoning in plain sentences.
-   No cards, no rules: space and scale do the separating. */
 function Entry({ e }) {
   return (
     <article className="entry" data-reveal>
       <div className="entry__line">
+        <span className="entry__num">{e.num}</span>
         <h3 className="entry__label">{e.label}</h3>
         <span className="entry__meta">
           <b>{e.sector}</b>
@@ -24,47 +22,57 @@ function Entry({ e }) {
         </span>
       </div>
 
-      <p className="entry__problem">{e.problem}</p>
+      <div className="entry__main">
+        <div>
+          <p className="entry__problem">{e.problem}</p>
 
-      <p className="tagrow" aria-label="Stack">
-        {e.stack.map((s, i) => (
-          <span key={s} style={{ '--n': i }}>
-            {s}
-          </span>
-        ))}
-      </p>
-
-      <div className="entry__nums" aria-label="Repository facts">
-        {e.numbers.map(([v, k], i) => (
-          <div className="entry__num-cell" key={k} style={{ '--n': i }}>
-            <b>{v}</b>
-            <span>{k}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="entry__decisions">
-        {e.decisions.map((d, i) => (
-          <p key={d} style={{ '--n': i }}>
-            {d}
+          <p className="tagrow" aria-label="Stack">
+            {e.stack.map((s, i) => (
+              <span key={s} style={{ '--n': i }}>
+                {s}
+              </span>
+            ))}
           </p>
-        ))}
-      </div>
 
-      <figure className="entry__shot">
-        <picture>
-          <source srcSet={e.img.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
-          <img
-            src={e.img.src}
-            alt={e.img.alt}
-            width={e.img.w}
-            height={e.img.h}
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <figcaption>{e.img.note}</figcaption>
-      </figure>
+          <div className="entry__nums" aria-label="Repository facts">
+            {e.numbers.map(([v, k], i) => (
+              <div className="entry__num-cell" key={k} style={{ '--n': i }}>
+                <b>{v}</b>
+                <span>{k}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="entry__decisions">
+            {e.decisions.map((d, i) => (
+              <p key={d} style={{ '--n': i }}>
+                {d}
+              </p>
+            ))}
+          </div>
+        </div>
+
+        <figure className="entry__shot macwin">
+          <div className="macwin__chrome" aria-hidden="true">
+            <span className="slip__light slip__light--red" />
+            <span className="slip__light slip__light--amber" />
+            <span className="slip__light slip__light--green" />
+            <span className="macwin__title">{e.chrome || 'preview.app'}</span>
+          </div>
+          <picture>
+            <source srcSet={e.img.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+            <img
+              src={e.img.src}
+              alt={e.img.alt}
+              width={e.img.w}
+              height={e.img.h}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+          <figcaption>{e.img.note}</figcaption>
+        </figure>
+      </div>
 
       <div className="entry__foot">
         {e.link ? (
@@ -99,10 +107,13 @@ export default function Log() {
   return (
     <section className="section" id="work" tabIndex={-1}>
       <div className="wrap">
+        <p className="logmark" data-reveal>
+          <b>[log]</b> 02 · selected work
+        </p>
         <h2 className="head" data-reveal>
           {log.heading}
         </h2>
-        <p className="log__intro" data-reveal style={{ '--rd': '80ms' }}>
+        <p className="log__intro" data-reveal>
           {log.intro}
         </p>
         <div className="entries">
@@ -111,6 +122,7 @@ export default function Log() {
           ))}
         </div>
         <aside className="casecard" data-reveal>
+          <p className="casecard__kicker">{caseStudy.kicker}</p>
           <h3 className="casecard__title">{caseStudy.title}</h3>
           <p className="casecard__body">{caseStudy.summary}</p>
           <a className="alink" href={`case-study/${caseStudy.slug}/`}>

@@ -9,7 +9,7 @@ export default function Nav() {
   const linksRef = useRef(null)
   const barRef = useRef(null)
 
-  /* reading-progress bar + scrolled tone step, direct style/class writes */
+  /* reading-progress bar + subtle scrolled glass state, direct style/class writes */
   useEffect(() => {
     const header = headerRef.current
     const bar = barRef.current
@@ -76,6 +76,7 @@ export default function Nav() {
     <header className="nav" ref={headerRef}>
       <div className="nav__inner">
         <a className="nav__brand" href="#top">
+          <span className="nav__prompt">$</span>
           {brand.name}
         </a>
         <nav className="nav__links" aria-label="Sections" ref={linksRef}>

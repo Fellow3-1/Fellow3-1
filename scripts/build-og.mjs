@@ -4,40 +4,38 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { writing, caseStudy } from '../src/data/content.js'
 
-/* Social cards for the standalone pages: 1200x630, the dark sheet, a teal
-   rule, Literata for the type. Generated with ImageMagick from the
-   repository's own font copies (public/assets/fonts, SIL OFL 1.1), so the
-   cards are reproducible instead of mystery binaries.
+/* Social cards for the standalone pages: 1200x630, dark sheet, the site
+   gradient as a hairline, Inter for the type. Generated with ImageMagick
+   from the repository's own font copies (scripts/fonts, SIL OFL 1.1), so
+   the cards are reproducible instead of mystery binaries.
 
    Run with `npm run og` after adding or renaming a note. */
 
 const OUT = 'public/assets/og'
-const FONTS = 'public/assets/fonts'
-const PAPER = '#101a1f'
-const INK = '#e9eff1'
-const MUTED = '#9fb1b9'
-const ACCENT = '#56b8c2'
-const GO = '#74c79a'
+const FONTS = 'scripts/fonts'
+const INK = '#f3edf2'
+const MUTED = '#a795a6'
+const ACCENT = '#ff5796'
 const WORK = mkdtempSync(join(tmpdir(), 'og-'))
 
 const convert = (args) => execFileSync(process.env.MAGICK || 'convert', args, { stdio: 'pipe' })
 
 mkdirSync(OUT, { recursive: true })
 
-/* the brand accent, rebuilt from the same stop the CSS uses */
-convert(['-size', '1040x6', 'gradient:#56b8c2-#56b8c2', join(WORK, 'rule.png')])
+/* the brand gradient, built from the same three stops the CSS uses */
+convert(['-size', '600x6', 'gradient:#ff5796-#8650a0', join(WORK, 'a.png')])
+convert(['-size', '600x6', 'gradient:#8650a0-#3bdb84', join(WORK, 'b.png')])
+convert([join(WORK, 'a.png'), join(WORK, 'b.png'), '+append', join(WORK, 'grad.png')])
 
 const card = ({ slug, kicker, title, line }) => {
   const out = join(OUT, `${slug}.png`)
   const type = join(WORK, `${slug}-title.png`)
-  /* the blurb runs on one line: keep it inside the 1200px canvas */
-  const blurb = line.length > 82 ? `${line.slice(0, 79).trimEnd()}…` : line
 
   /* the title wraps inside a 1040px column */
   convert([
     '-background', 'none',
     '-fill', INK,
-    '-font', join(FONTS, 'literata-latin-500-normal.woff2'),
+    '-font', join(FONTS, 'Inter-500.ttf'),
     '-pointsize', '64',
     '-size', '1040x280',
     `caption:${title}`,
@@ -45,21 +43,21 @@ const card = ({ slug, kicker, title, line }) => {
   ])
 
   convert([
-    '-size', '1200x630', `xc:${PAPER}`,
-    join(WORK, 'rule.png'), '-geometry', '+80+0', '-composite',
-    '-font', join(FONTS, 'literata-latin-600-normal.woff2'),
+    '-size', '1200x630', 'xc:#0d060b',
+    join(WORK, 'grad.png'), '-geometry', '+0+0', '-composite',
+    '-font', join(FONTS, 'Inter-600.ttf'),
     '-pointsize', '24',
     '-fill', ACCENT,
-    '-annotate', '+80+132', kicker,
+    '-annotate', '+80+132', kicker.toUpperCase(),
     type, '-geometry', '+80+180', '-composite',
-    '-font', join(FONTS, 'literata-latin-400-normal.woff2'),
+    '-font', join(FONTS, 'Inter-400.ttf'),
     '-pointsize', '24',
     '-fill', MUTED,
-    '-annotate', '+80+560', blurb,
-    '-gravity', 'NorthEast',
-    '-font', join(FONTS, 'literata-latin-500-normal.woff2'),
+    '-annotate', '+80+560', line,
+    '-gravity', 'SouthEast',
+    '-font', join(FONTS, 'Inter-500.ttf'),
     '-pointsize', '22',
-    '-fill', GO,
+    '-fill', '#3bdb84',
     '-annotate', '+80+52', 'fellow3-1.github.io',
     '-depth', '8',
     '-strip',
@@ -78,12 +76,14 @@ try {
       line: post.blurb,
     })
   }
+
   card({
     slug: caseStudy.slug,
-    kicker: 'Felloh 3.1 · case study',
+    kicker: `Felloh 3.1 · ${caseStudy.kicker}`,
     title: caseStudy.title,
-    line: 'The rule behind the site, what it cut, and how it is checked.',
+    line: `${caseStudy.minutes} · how this site is built`,
   })
 } finally {
+  /* the temp dir used to survive every run; a failed convert left it behind */
   rmSync(WORK, { recursive: true, force: true })
 }

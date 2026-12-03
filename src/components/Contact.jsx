@@ -181,59 +181,35 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
   const delivered = status === 'sent'
 
   return (
-    <section className="contact" id="contact">
-      {/* the last photograph: the interchange after lights-out, full-bleed.
-          The closing words sit on its right half, over the calm dark. */}
-      <div className="contact__stage">
-        <picture>
-          <source
-            media="(max-width: 700px)"
-            srcSet="assets/window-nairobi-mobile.webp"
-            type="image/webp"
-          />
-          <source srcSet="assets/window-nairobi.webp" type="image/webp" />
-          <source
-            media="(max-width: 700px)"
-            srcSet="assets/window-nairobi-mobile.jpg"
-            type="image/jpeg"
-          />
-          <img
-            src="assets/window-nairobi.jpg"
-            alt="Nairobi's interchange at night, light trails looping through the dark"
-            width="1376"
-            height="360"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <div className="contact__pitch">
-          <h2 className="head" data-reveal>{contact.heading}</h2>
-          <p data-reveal style={{ '--rd': '80ms' }}>{contact.intro}</p>
-          <a className="btn btn--paper" href={`mailto:${brand.email}`} data-reveal style={{ '--rd': '140ms' }}>
-            Write to Felix
-          </a>
-        </div>
-      </div>
-
-      <div className="contact__body">
-        <div className="cta">
-          <div data-reveal>
-            <nav className="channels" aria-label="Channels">
+    <section className="section" id="contact">
+      <div className="wrap">
+        <p className="logmark" data-reveal>
+          <b>[log]</b> 10 · contact
+        </p>
+        <div className="cta" data-reveal>
+          <div>
+            <h2 className="head">{contact.heading}</h2>
+            <p className="cta__intro">{contact.intro}</p>
+            {/* macOS window chrome: red/amber/green dots, glyphs reveal on group hover */}
+            <nav className="maclights" aria-label="Channels">
               {contact.pills.map((p) => (
                 <a
                   key={p.label}
-                  className="alink"
+                  className={`macpill macpill--${p.dot}`}
                   href={p.href}
                   target={p.href.startsWith('mailto') ? undefined : '_blank'}
                   rel={p.href.startsWith('mailto') ? undefined : 'noreferrer'}
                 >
+                  <span className="macpill__dot" data-glyph={p.glyph} aria-hidden="true" />
                   {p.label}
                 </a>
               ))}
             </nav>
             <p className="cta__direct">
               {contact.directLabel}{' '}
-              <a href={`mailto:${brand.email}`}>{brand.email}</a>
+              <a className="alink" href={`mailto:${brand.email}`}>
+                {brand.email}
+              </a>
             </p>
 
             <form
@@ -249,7 +225,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
                 const error = errors[f.key]
                 return (
                   <div className={`field${error ? ' field--bad' : ''}`} key={f.key}>
-                    <label className="field__label" htmlFor={`field-${f.key}`}>
+                    <label className="field__label cap" htmlFor={`field-${f.key}`}>
                       {f.label}
                     </label>
                     {f.key === 'work' ? (
@@ -298,7 +274,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
 
               {/* a field a person never sees and never tabs to; bots fill it */}
               <div className="field field--trap" aria-hidden="true">
-                <label className="field__label" htmlFor="field-company">
+                <label className="field__label cap" htmlFor="field-company">
                   company
                 </label>
                 <input
@@ -314,19 +290,22 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
 
               <div className="slip__actions">
                 <button
-                  className="btn"
+                  className="macpill macpill--green"
                   type="submit"
                   aria-busy={status === 'sending' ? 'true' : undefined}
                 >
+                  <span className="macpill__dot" data-glyph="+" aria-hidden="true" />
                   {confirmed ? contact.ctaDone : contact.ctaLabel}
                 </button>
 
                 {confirmed ? (
                   <>
-                    <a className="btn" href={mailto} ref={mailRef}>
+                    <a className="macpill macpill--green" href={mailto} ref={mailRef}>
+                      <span className="macpill__dot" data-glyph="+" aria-hidden="true" />
                       {contact.mailLabel}
                     </a>
-                    <button className="alink" type="button" onClick={copyDraft}>
+                    <button className="macpill" type="button" onClick={copyDraft}>
+                      <span className="macpill__dot" data-glyph="−" aria-hidden="true" />
                       {contact.copyLabel}
                     </button>
                   </>
@@ -348,7 +327,14 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
             </form>
           </div>
 
-          <div className={`slip__card${confirmed ? ' is-confirmed' : ''}`} data-reveal>
+          <div className={`slip__card${confirmed ? ' is-confirmed' : ''}`}>
+            {/* window chrome: the receipt is a little mac window */}
+            <div className="slip__chrome" aria-hidden="true">
+              <span className="slip__light slip__light--red" />
+              <span className="slip__light slip__light--amber" />
+              <span className="slip__light slip__light--green" />
+              <span className="slip__title">receipt.app</span>
+            </div>
             <div className="slip__head">
               <p className="slip__brand">
                 <img src="assets/favicon-joker.png" alt="" width="24" height="24" />

@@ -23,7 +23,7 @@ try {
   if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.theme = t;
   if (t === "dark") {
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#101a1f");
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0d060b");
   }
 } catch (e) {
   document.documentElement.dataset.theme = "light";
@@ -36,7 +36,7 @@ document.getElementById("theme-flip").addEventListener("click", function () {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("f31-theme", next); } catch (e) {}
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", next === "dark" ? "#101a1f" : "#f7f9fa");
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0d060b" : "#f6f6f3");
   this.setAttribute("aria-label", next === "dark" ? "Switch to light mode" : "Switch to dark mode");
 });
 </script>`
@@ -56,7 +56,7 @@ const shell = ({ title, description, url, image, ld, kicker, heading, meta, lead
     <meta name="author" content="${esc(brand.person)}" />
     <meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}" />
     <link rel="canonical" href="${url}" />
-    <meta name="theme-color" content="#f7f9fa" />
+    <meta name="theme-color" content="#f6f6f3" />
     <meta property="og:url" content="${url}" />
     <meta property="og:type" content="${ogType}" />
     <meta property="og:title" content="${esc(title)}" />
@@ -78,7 +78,7 @@ const shell = ({ title, description, url, image, ld, kicker, heading, meta, lead
       rel="preload"
       as="font"
       type="font/woff2"
-      href="${up}assets/fonts/literata-latin-400-normal.woff2"
+      href="${up}assets/fonts/inter-latin-400-normal.woff2"
       crossorigin
     />
     <link rel="stylesheet" href="${up}assets/post.css" />
@@ -88,7 +88,7 @@ ${themeBoot}
   <body>
     <div class="wrap">
       <header class="bar">
-        <a class="bar__brand" href="${up}">${esc(brand.name)}</a>
+        <a class="bar__brand" href="${up}"><b>$</b> ${esc(brand.name)}</a>
         <nav class="bar__links" aria-label="Page">
           <a href="${up}#writing">all notes</a>
           <a href="${up}#contact">contact</a>
@@ -105,7 +105,7 @@ ${themeBoot}
       </header>
       <main>
         <article class="note">
-          <p class="note__meta">${esc(kicker)}</p>
+          <p class="logmark"><b>[log]</b> ${esc(kicker)}</p>
           <h1>${esc(heading)}</h1>
           <p class="note__meta">
             <span class="note__rule" aria-hidden="true"></span>
@@ -113,7 +113,7 @@ ${themeBoot}
           </p>
           ${lead ? `<p class="note__lead">${esc(lead)}</p>` : ''}
           ${body}
-          <a class="note__back" href="${up}#writing">Back to the notes</a>
+          <a class="note__back" href="${up}#writing">← back to the log</a>
         </article>
       </main>
       <footer class="foot">
@@ -360,23 +360,23 @@ const notFound = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>404 · page not found · Felloh 3.1</title>
-    <meta name="description" content="That page is not on the site. The portfolio, the technical notes, the case study and the contact details are one link away." />
+    <meta name="description" content="That page is not in the log. The portfolio, the technical notes, the case study and the contact details are one link away." />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#f7f9fa" />
+    <meta name="theme-color" content="#f6f6f3" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="404 · page not found · Felloh 3.1" />
-    <meta property="og:description" content="That page is not on the site." />
+    <meta property="og:description" content="That page is not in the log." />
     <meta property="og:url" content="${SITE}/404.html" />
     <link rel="icon" type="image/png" sizes="64x64" href="${SITE}/assets/favicon-joker.png" />
     <link rel="apple-touch-icon" href="${SITE}/assets/joker-apple-touch.png" />
-    <link rel="preload" as="font" type="font/woff2" href="${SITE}/assets/fonts/literata-latin-400-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="${SITE}/assets/fonts/inter-latin-400-normal.woff2" crossorigin />
     <link rel="stylesheet" href="${SITE}/assets/post.css" />
     <script>
 try {
   var t = localStorage.getItem("f31-theme");
   if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.theme = t;
-  if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#101a1f");
+  if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0d060b");
 } catch (e) {
   document.documentElement.dataset.theme = "light";
 }
@@ -385,7 +385,7 @@ try {
   <body>
     <div class="wrap">
       <header class="bar">
-        <a class="bar__brand" href="${SITE}/">${esc(brand.name)}</a>
+        <a class="bar__brand" href="${SITE}/"><b>$</b> ${esc(brand.name)}</a>
         <nav class="bar__links" aria-label="Page">
           <a href="${SITE}/#writing">all notes</a>
           <a href="${SITE}/#contact">contact</a>
@@ -396,8 +396,8 @@ try {
       </header>
       <main>
         <article class="note">
-          <p class="note__meta">404 · not found</p>
-          <h1>That page is not on the site.</h1>
+          <p class="logmark"><b>[log]</b> 404 · not found</p>
+          <h1>That page is not in the log.</h1>
           <p class="note__meta"><span class="note__rule" aria-hidden="true"></span>${esc(brand.person)} · ${esc(brand.city)}</p>
           <p class="note__lead">The address may have moved, or it was never written. Everything public on this site is one of these:</p>
           <div class="note__body">

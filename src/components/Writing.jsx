@@ -22,10 +22,13 @@ export default function Writing() {
   return (
     <section className="section" id="writing">
       <div className="wrap">
+        <p className="logmark" data-reveal>
+          <b>[log]</b> 05 · writing
+        </p>
         <h2 className="head" data-reveal>
           {writing.heading}
         </h2>
-        <p className="writing__note" data-reveal style={{ '--rd': '80ms' }}>
+        <p className="writing__note" data-reveal>
           {writing.note}
         </p>
         <div className="posts">

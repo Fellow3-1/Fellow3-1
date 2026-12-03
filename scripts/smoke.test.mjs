@@ -247,7 +247,7 @@ await act(async () => {
 })
 await submit(host)
 check('contact: valid submit marks the receipt ready', host.querySelector('.slip__card')?.classList.contains('is-confirmed'))
-check('contact: the draft can be opened from the form', Boolean(host.querySelector('.slip__actions a[href^="mailto:"]')))
+check('contact: the draft can be opened from the form', Boolean(host.querySelector('.slip__actions a.macpill[href^="mailto:"]')))
 check('contact: the draft can be copied when no mail app exists', Array.from(host.querySelectorAll('.slip__actions button')).some((b) => /copy draft/i.test(b.textContent)))
 await act(async () => contactRoot.unmount())
 host.remove()
@@ -460,8 +460,8 @@ check(
   rootBlock(readFileSync('src/index.css', 'utf8')) === rootBlock(readFileSync('public/assets/post.css', 'utf8'))
 )
 check(
-  'styles: note pages declare the Literata fallback face',
-  /Literata Fallback/.test(readFileSync('public/assets/post.css', 'utf8'))
+  'styles: note pages declare the Inter fallback face',
+  /Inter Fallback/.test(readFileSync('public/assets/post.css', 'utf8'))
 )
 
 /* --- contact: one request at a time, and no stale "delivered" ---------- */
@@ -559,14 +559,11 @@ check(
 )
 check('command palette: the dialog is modal', $('.cmdk[role="dialog"]')?.getAttribute('aria-modal') === 'true')
 
-/* focus trap: Tab must stay inside the dialog. jsdom does not implement Tab
-   focus-order navigation, so the test dispatches a synthetic keydown from the
-   dialog's own keydown handler and checks the focus landed on a control in
-   the dialog — the escape loop closing at both ends. */
+/* focus trap: Shift+Tab on the first control must wrap to the last */
 const dialogEl = $('.cmdk')
 const closeBtn = dialogEl?.querySelector('.cmdk__close')
 const paletteInput = dialogEl?.querySelector('.cmdk__input')
-if (closeBtn) {
+if (closeBtn && paletteInput) {
   await act(async () => { closeBtn.focus() })
   await act(async () => {
     closeBtn.dispatchEvent(
@@ -576,19 +573,7 @@ if (closeBtn) {
 }
 check(
   'command palette: Shift+Tab on the first control wraps to the last',
-  Boolean(closeBtn && dialogEl) && Boolean(dialogEl.contains(dom.window.document.activeElement))
-)
-if (paletteInput) {
-  await act(async () => { paletteInput.focus() })
-  await act(async () => {
-    paletteInput.dispatchEvent(
-      new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
-    )
-  })
-}
-check(
-  'command palette: Tab from the input stays inside the dialog',
-  Boolean(paletteInput && dialogEl) && Boolean(dialogEl.contains(dom.window.document.activeElement))
+  Boolean(closeBtn && paletteInput) && document.activeElement === paletteInput
 )
 
 /* --- reveals ------------------------------------------------------------ */

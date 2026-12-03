@@ -49,7 +49,7 @@ export const hero = {
 }
 
 export const log = {
-  heading: 'Public projects, with the source attached',
+  heading: 'Public projects, with the source attached_',
   intro: 'A small selection of public repositories. Descriptions are kept close to what the repositories document; private client work is intentionally not listed.',
   entries: [
     {
@@ -65,7 +65,7 @@ export const log = {
       diagram: [['Go application', 'calling code'], ['Library wrapper', 'API client'], ['Daraja API', 'Safaricom endpoints'], ['M-PESA', 'payment flow']],
       link: { label: 'View repository', href: 'https://github.com/Fellow3-1/mpesa-api-go' },
       chrome: 'mpesa-api-go',
-      img: { src: 'assets/work-mpesa.jpg', alt: 'Illustrative image: a laptop showing payment code beside a phone confirming a payment', note: 'illustrative image · the source is linked below', w: 1376, h: 768 },
+      img: { src: 'assets/work-mpesa.jpg', alt: 'Illustrative M-PESA integration visual', note: 'illustrative image · public source linked', w: 1376, h: 768 },
     },
     {
       num: '#02',
@@ -80,7 +80,7 @@ export const log = {
       diagram: [['Android app', 'consumer'], ['Tovuti library', 'connectivity checks'], ['Android APIs', 'network state'], ['HTTP client', 'request decision']],
       link: { label: 'View repository', href: 'https://github.com/Fellow3-1/tovuti' },
       chrome: 'tovuti',
-      img: { src: 'assets/work-tovuti.jpg', alt: 'Illustrative image: a phone standing in the dark, showing a connection card at 42 milliseconds, online', note: 'illustrative image · the source is linked below', w: 928, h: 1152 },
+      img: { src: 'assets/work-tovuti.jpg', alt: 'Illustrative Android development visual', note: 'illustrative image · public source linked', w: 928, h: 1152 },
     },
     {
       num: '#03',
@@ -95,14 +95,14 @@ export const log = {
       diagram: [['Android app', 'verification flow'], ['SMS verifier', 'message handling'], ['SMS permissions', 'documented access'], ['Verification UI', 'code entry']],
       link: { label: 'View repository', href: 'https://github.com/Fellow3-1/android-sms-verifier' },
       chrome: 'android-sms-verifier',
-      img: { src: 'assets/work-sms.jpg', alt: 'Illustrative image: a phone with an SMS verification code arriving and being typed in', note: 'illustrative image · the source is linked below', w: 1408, h: 768 },
+      img: { src: 'assets/work-sms.jpg', alt: 'Illustrative mobile verification interface', note: 'illustrative image · public source linked', w: 1408, h: 768 },
     },
   ],
   footnote: 'Only public repositories are shown here. No employer names, client identities, private screenshots, employment dates or confidential project records are published.',
 }
 
 export const infrastructure = {
-  heading: 'Systems, networks and infrastructure',
+  heading: 'Systems, networks and infrastructure_',
   intro: 'A capability overview rather than a client or employment history. It reflects the technical areas represented in my professional background and CV; it does not imply that every product listed has been used in a production environment.',
   groups: [
     { code: 'sys', title: 'Systems administration', items: ['Windows desktop and server environments', 'Linux and Ubuntu administration', 'Hardware, operating system and application troubleshooting', 'User support, endpoint configuration and maintenance', 'Backup practices and operational documentation'] },
@@ -114,7 +114,7 @@ export const infrastructure = {
 }
 
 export const approach = {
-  heading: 'How I approach technical work',
+  heading: 'How I approach technical work_',
   blocks: [
     { title: 'Diagnose before changing', body: 'Establish scope and user impact, gather logs and measurements, isolate the failing layer, then test the smallest safe corrective change. Verify service restoration before closing the incident.' },
     { title: 'Build for maintainability', body: 'Prefer clear interfaces, documented configuration, version control, repeatable deployments and tests around critical workflows. Keep secrets out of source control and make rollback paths explicit.' },
@@ -123,7 +123,7 @@ export const approach = {
 }
 
 export const writing = {
-  heading: 'Technical notes',
+  heading: 'Technical notes_',
   note: 'Short explainers and implementation notes. Public articles should reflect reproducible technical guidance, not confidential project details.',
   posts: [
     {
@@ -161,12 +161,12 @@ export const writing = {
    without their consent — so this section states the working habits those
    references would describe, and offers the references privately. */
 export const commitments = {
-  heading: 'How working together feels',
+  heading: 'How working together feels_',
   note: 'No quotes appear here until the people behind them agree to be named. What follows is my side of that bargain; references are available on request.',
   items: [
     {
       label: 'communication',
-      line: 'Plain language first: what broke, who is affected, what I am doing about it. Then the detail and the evidence.',
+      line: 'Plain language first — what broke, who is affected, what I am doing about it — then the detail and the evidence.',
     },
     {
       label: 'handover',
@@ -180,7 +180,7 @@ export const commitments = {
 }
 
 export const about = {
-  heading: 'About and technical profile',
+  heading: 'About and technical profile_',
   bio: 'I work across software engineering and IT operations, combining application development with practical systems, networking and troubleshooting experience. My public profile focuses on verifiable code and technical capabilities; private employment and client details are deliberately excluded.',
   skills: [
     { depth: 'Software engineering', items: 'JavaScript, TypeScript, React, Node.js, PHP, Python, Java, Go, REST APIs, SQL and M-PESA Daraja integrations' },
@@ -194,7 +194,7 @@ export const about = {
 }
 
 export const faq = {
-  heading: 'Questions people ask',
+  heading: 'Questions people ask_',
   note: 'A concise overview of the public portfolio and privacy approach.',
   items: [
     { q: 'Why is there no employment timeline?', a: 'To protect personal and client privacy, this site does not publish employer names, job titles tied to employers, employment dates or internal project records. Detailed employment information can be shared privately during a recruitment process.' },
@@ -206,7 +206,7 @@ export const faq = {
 }
 
 export const contact = {
-  heading: 'Start a conversation',
+  heading: 'Start a conversation_',
   intro: 'Use the channels below to discuss a role, project or technical opportunity.',
   fields: [
     { key: 'name', label: 'name', placeholder: 'Your name' },
@@ -232,9 +232,9 @@ export const contact = {
     draft: 'email draft',
   },
   pills: [
-    { label: 'GitHub', href: 'https://github.com/Fellow3-1' },
-    { label: 'LinkedIn', href: 'https://linkedin.com/in/felloh31' },
-    { label: 'Email', href: 'mailto:felixodhiambo31@live.com' },
+    { label: 'GitHub', dot: 'red', glyph: '×', href: 'https://github.com/Fellow3-1' },
+    { label: 'LinkedIn', dot: 'amber', glyph: '−', href: 'https://linkedin.com/in/felloh31' },
+    { label: 'Email', dot: 'green', glyph: '+', href: 'mailto:felixodhiambo31@live.com' },
   ],
   disclaimer: 'No analytics, no cookies, no third parties. Messages are used only to reply, deleted once the conversation is closed, and purged after 90 days if unread.',
 }
@@ -290,7 +290,7 @@ export const caseStudy = {
     {
       heading: 'How it is built',
       body: [
-        'It is a single React page with hand-written CSS and no utility framework. The look is editorial: one fixed photograph beside one reading column, a serif set for long-form reading, and no framework doing the styling. Writing all of that by hand was cheaper than bending a framework into shape. All the copy lives in one content file, so when I want to check that I haven’t leaked anything, I only have to read one place.',
+        'It is a single React page with hand-written CSS and no utility framework. The look is a paper log with a little terminal flavour, and writing that by hand was cheaper than bending a framework into shape. All the copy lives in one content file, so when I want to check that I haven’t leaked anything, I only have to read one place.',
         'Each note also gets built into its own static page by a small Node script, with its own canonical URL, Open Graph tags and JSON-LD. Search engines get real documents and readers get a fast page with no bundle to wait for. The site also ships an llms.txt, a sitemap, an RSS feed and a robots file that openly welcomes crawlers.',
         'The contact form writes to a table the browser can only add rows to. Row-level security gives the public key no permission to read, change or delete anything, so even though that key ships in the bundle, nobody can use it to see what visitors have sent me. If the database is ever unreachable, the form falls back to opening an email draft.',
       ],
