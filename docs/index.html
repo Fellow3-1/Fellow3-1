@@ -252,8 +252,11 @@
 }
     </script>
 
-    <!-- Inter is the only face on the page (300 display, 400 text, 500 emphasis).
-         Self-hosted latin subset: one preload, no third-party round trip. -->
+    <!-- Type: Apple devices render the site in their own system faces
+         (San Francisco) and need no download. Everywhere else the page
+         falls to self-hosted Inter (300/400/500, latin subset, OFL 1.1):
+         the closest web analogue to San Francisco. This preload serves
+         those platforms; no third-party font host on the critical path. -->
     <link
       rel="preload"
       as="font"
@@ -315,8 +318,8 @@
          goatcounter.com, then uncomment this line:
     <script data-goatcounter="https://felloh31.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
     -->
-    <script type="module" crossorigin src="./assets/index-BogzFpu1.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C4yz5UN4.css">
+    <script type="module" crossorigin src="./assets/index-DWT9hEqj.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BcK68Avh.css">
   </head>
   <body>
     <div id="root"></div>
@@ -339,7 +342,7 @@
         <p class="nosheet__note">No analytics, no cookies, no third parties. Nairobi, Kenya · EAT, UTC+3.</p>
       </main>
     </noscript>
-    <style>.nosheet{color:#111318;background:#f6f6f3;max-width:42rem;margin:0 auto;padding:clamp(3rem,10vh,7rem) 1.5rem 4rem;font-family:system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;line-height:1.6}.nosheet a{color:#111318;text-decoration:underline}.nosheet__mark{letter-spacing:.16em;text-transform:uppercase;color:#5f6068;font-size:12px}.nosheet__title{margin:.6rem 0 1rem;font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.15}.nosheet__body{max-width:58ch}.nosheet__links{margin:1.2rem 0;padding-left:1.2rem}.nosheet__links li{margin:.35rem 0}.nosheet__note{color:#5f6068;margin-top:2.5rem;font-size:13px}</style>
+    <style>.nosheet{color:#111318;background:#f6f6f3;max-width:42rem;margin:0 auto;padding:clamp(3rem,10vh,7rem) 1.5rem 4rem;font-family:-apple-system,BlinkMacSystemFont,SF Pro Text,Segoe UI,Helvetica,Arial,sans-serif;line-height:1.6}.nosheet a{color:#111318;text-decoration:underline}.nosheet__mark{letter-spacing:.16em;text-transform:uppercase;color:#5f6068;font-size:12px}.nosheet__title{margin:.6rem 0 1rem;font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.15}.nosheet__body{max-width:58ch}.nosheet__links{margin:1.2rem 0;padding-left:1.2rem}.nosheet__links li{margin:.35rem 0}.nosheet__note{color:#5f6068;margin-top:2.5rem;font-size:13px}</style>
     <script>
       // Second safety net: the 2.5s watchdog above reveals the sheet, but if
       // the bundle itself never boots the root is still empty. Give React three

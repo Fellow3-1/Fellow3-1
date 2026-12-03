@@ -39,8 +39,11 @@ export const hero = {
   tagline: 'Software engineer working across web and mobile applications, payment integrations, systems administration and network infrastructure.',
   note: 'Based in Nairobi, Kenya · public work and technical capabilities, with private details omitted',
   now: {
-    /* one quiet availability line under the hero note, no location prefix or clock */
-    status: 'open to software engineering, systems, infrastructure and networking opportunities',
+    /* the availability statement: a weighted lead-in plus the domains,
+       one line under the hero note, no location prefix or clock. The two
+       halves render as one sentence. */
+    lead: 'open to',
+    status: 'software engineering, systems, infrastructure and networking opportunities',
   },
   links: [
     { label: 'GitHub', href: 'https://github.com/Fellow3-1' },
@@ -250,7 +253,7 @@ export const footer = {
     { label: 'Contact', href: '#contact' },
   ],
   hygienic: ['No public employment or client records', 'No private project screenshots or infrastructure diagrams', 'Public code links are provided for independent review', 'Location: Nairobi, Kenya'],
-  colophon: ['Engineering portfolio', 'Public work, private employment details'],
+  colophon: ['Engineering portfolio', 'Public work, private employment details', 'Photographs by Felix Odhiambo'],
   line: '© 2026 Felloh 3.1 · Felix Odhiambo · Nairobi, Kenya',
   muse: 'the muse keeps the favicon warm',
 }

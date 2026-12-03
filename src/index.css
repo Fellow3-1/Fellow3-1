@@ -1,11 +1,15 @@
 /* Felloh 3.1 · engineering log.
    Light paper, fixed nav, log-line section markers, numbered entries.
    Flat paper fields; the brand gradient lives on the chrome —
-   scrollbar, progress bar and the nav marker. Inter one family. */
+   scrollbar, progress bar and the nav marker. One type family: Apple's
+   system faces first, self-hosted Inter beneath for every other platform. */
 
 /* 1 · load + reset */
 /* Inter, self-hosted: latin subset, three weights, SIL OFL 1.1
-   (see assets/fonts/OFL.txt). No third-party font host on the critical path. */
+   (see assets/fonts/OFL.txt). No third-party font host on the critical
+   path. Inter sits beneath Apple's system faces in the stack: it is the
+   closest web analogue to San Francisco, so the site reads the same on
+   every platform that is not an Apple one. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -98,7 +102,7 @@ img {
 
   --px: clamp(20px, 4vw, 48px);
   --radius: 14px;
-  --sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Inter Fallback', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -118,7 +122,9 @@ body {
 
 ::selection {
   background: var(--ink);
-  color: #ffffff;
+  /* var(--paper), not #fff: in the dark theme --ink is the light colour,
+     and white-on-light selection text is invisible */
+  color: var(--paper);
 }
 
 /* the scrollbar, dressed in the same sheet: paper track, and a thumb
@@ -272,41 +278,6 @@ html.js [data-reveal][data-reveal-in] {
 
 .alink:hover svg {
   transform: translate(3px, -3px);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 13px 24px;
-  background: var(--ink);
-  color: #ffffff;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    transform 220ms var(--ease-out),
-    background 220ms ease;
-  will-change: transform;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-  background: #2a2f3d;
-}
-
-.btn:active {
-  transform: translateY(0) scale(0.98);
-  transition-duration: 110ms;
-}
-
-.btn[disabled] {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
 }
 
 /* stack tags: flat pills */
@@ -2257,6 +2228,7 @@ html.js .infra__grid.has-focus .infra__card[data-reveal-in]:not(.is-active) {
 
 /* keyboard route to the same pin toggle the card click performs */
 .infra__pin {
+  position: relative;
   appearance: none;
   border: 0;
   background: transparent;
@@ -2268,6 +2240,16 @@ html.js .infra__grid.has-focus .infra__card[data-reveal-in]:not(.is-active) {
   cursor: pointer;
   border-radius: 6px;
   transition: color 180ms ease;
+}
+
+/* the glyph alone is a ~23x19 tap target; the invisible overlay grows it
+   past the 24px accessibility minimum without moving a pixel of layout.
+   A stray tap in the overlap lands on the pin or the card, and both do the
+   same thing, so the extra area cannot misfire. */
+.infra__pin::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
 }
 
 .infra__pin:hover {
@@ -2357,25 +2339,21 @@ main .section::before {
 }
 
 /* 18 · the availability line: standing status */
+/* the availability statement. It used to be a whisper: 13px, muted, and a
+   breathing green dot doing all the signalling. The dot is gone; the line
+   now carries its own weight — body size, full ink, and a weighted lead-in
+   so "open to" is the first thing a scanning recruiter reads. */
 .hero__now {
-  margin-top: 18px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--fs-1);
+  margin-top: 20px;
+  font-size: var(--fs-2);
   line-height: 1.5;
-  color: var(--mut);
-  max-width: 60ch;
+  color: var(--ink);
+  max-width: 52ch;
+  text-wrap: pretty;
 }
 
-.hero__now-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 0.46em;
-  flex: none;
-  border-radius: 50%;
-  background: var(--go);
-  animation: dot-breathe 2.4s ease-in-out infinite;
+.hero__now strong {
+  font-weight: 600;
 }
 
 /* 19 · word of mouth */
@@ -2523,12 +2501,17 @@ html.theming .swarm__hud,
 html.theming .swarm__chip,
 html.theming .snake,
 html.theming .flow,
-html.theming .entry__num-cell,
-html.theming .slip__card,
-html.theming .field :is(input, textarea) {
+/* the whole sheet crossfades during the brief window: a flip used to snap
+   every surface at once while three card types faded, which read as a glitch
+   rather than a change of lights. Visitors with reduced motion never get the
+   window at all (flipTheme skips the class). */
+html.theming *,
+html.theming *::before,
+html.theming *::after {
   transition:
     background-color 320ms ease,
-    border-color 320ms ease;
+    border-color 320ms ease,
+    color 320ms ease;
 }
 
 /* 21 · lights out: joker-neon. Plum-black sheet, the muse's own backdrop,

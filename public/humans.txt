@@ -6,6 +6,6 @@ Contact: via the channels on the site
 
 /* SITE */
 Last major update: 2026-11
-Standards: semantic HTML, self-hosted Inter, no trackers, no analytics pixels
+Standards: semantic HTML, Apple system faces with a self-hosted Inter fallback, no trackers, no analytics pixels
 Stack: React + Vite, built by hand
 Muse: a low-poly Joker keeps the favicon warm

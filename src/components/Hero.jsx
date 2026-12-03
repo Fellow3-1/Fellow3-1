@@ -79,8 +79,7 @@ export default function Hero() {
               {hero.note}
             </p>
             <p className="hero__now" data-reveal>
-              <span className="hero__now-dot" aria-hidden="true" />
-              <span>{hero.now.status}</span>
+              <strong>{hero.now.lead}</strong> {hero.now.status}
             </p>
             <div className="hero__links" data-reveal>
               {hero.links.map((l) => (
