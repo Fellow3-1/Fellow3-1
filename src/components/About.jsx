@@ -9,6 +9,12 @@ export default function About() {
         <div className="about__grid">
           <div data-reveal>
             <p className="about__bio">{about.bio}</p>
+            {about.quote ? (
+              <figure className="about__quote">
+                <blockquote>{about.quote}</blockquote>
+                <figcaption>{about.quoteBy}</figcaption>
+              </figure>
+            ) : null}
             <div className="depth">
               {about.skills.map((s) => (
                 <div className="depth__row" key={s.depth}>

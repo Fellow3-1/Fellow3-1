@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { brand } from '../data/content.js'
 import { useTheme } from '../theme.js'
 
@@ -24,6 +24,17 @@ export default function Contributions() {
   const [theme] = useTheme()
   const [errored, setErrored] = useState(false)
   const [snapFailed, setSnapFailed] = useState(false)
+
+  /* warm the other theme's snake SVG while this one displays: the flip then
+     swaps between cached responses instead of stalling on a fresh download
+     of the animated asset (it lives on raw.githubusercontent.com). Skipped
+     where the Image constructor is unavailable (the jsdom smoke harness). */
+  useEffect(() => {
+    if (typeof window.Image !== 'function') return
+    const img = new window.Image()
+    img.decoding = 'async'
+    img.src = SNAKE[theme === 'dark' ? 'light' : 'dark']
+  }, [theme])
 
   /* a theme change resets the fallback ladder back to the fresh source.
      Adjusting state during render is the documented pattern for "reset when a

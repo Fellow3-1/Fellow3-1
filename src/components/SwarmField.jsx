@@ -720,7 +720,11 @@ export default function SwarmField({ sectionRef, groups, activeIndex, pinnedInde
 
     const onTheme = (event) => {
       theme = event.detail ?? getTheme()
+      /* repaint at once so the palette swap is never a frame late: reduced
+         motion gets the static constellation, everyone else gets one live
+         step even while the loop is asleep (section off-screen, tab hidden). */
       if (isReduced()) drawStatic()
+      else if (width && height) step(1 / 60)
     }
 
     const onVisibility = () => {

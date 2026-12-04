@@ -144,8 +144,10 @@ export default function CommandPalette() {
   const run = async (item) => {
     if (!item) return
     if (item.action === 'theme') {
-      flipTheme()
+      /* close first: the palette's backdrop-filter layer unmounts before the
+         swap runs, so the theme flip never pays the blur's compositing cost */
       close()
+      flipTheme()
       return
     }
     if (item.action === 'email') {

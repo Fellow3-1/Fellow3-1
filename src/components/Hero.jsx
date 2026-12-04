@@ -47,6 +47,20 @@ export default function Hero() {
   const versionLetters = '3.1'.split('')
   const night = theme === 'dark'
 
+  /* warm the opposite theme's skyline the moment this one is settled: the
+     first flip then swaps between cached, already-decoded WebPs instead of
+     stalling on a cold fetch (both crops are tiny). Skipped where the Image
+     constructor is unavailable (the jsdom smoke harness). */
+  useEffect(() => {
+    if (typeof window.Image !== 'function') return
+    const opposite = night ? 'assets/hero-skyline-day' : 'assets/window-nairobi'
+    for (const src of [`${opposite}.webp`, `${opposite}-mobile.webp`]) {
+      const img = new window.Image()
+      img.decoding = 'async'
+      img.src = src
+    }
+  }, [night])
+
   return (
     <section className="hero" id="top">
       <div className="wrap">

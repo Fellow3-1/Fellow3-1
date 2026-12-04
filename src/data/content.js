@@ -36,8 +36,8 @@ export const nav = {
 }
 
 export const hero = {
-  tagline: 'Software engineer working across web and mobile applications, payment integrations, systems administration and network infrastructure.',
-  note: 'Based in Nairobi, Kenya · public work and technical capabilities, with private details omitted',
+  tagline: 'Software engineer focused on web and mobile applications, payment integrations, systems administration, and network infrastructure.',
+  note: 'Based in Nairobi, Kenya · public work and technical capabilities; private details omitted',
   now: {
     /* the availability statement: a weighted lead-in plus the domains,
        one line under the hero note, no location prefix or clock. The two
@@ -76,7 +76,7 @@ export const log = {
       sector: 'open source · Android',
       client: 'Public repository',
       when: 'Java',
-      problem: 'An Android library for checking network connection types and internet connectivity before an application makes HTTP requests. It is still work in progress.',
+      problem: 'An Android library for checking network connection types and internet connectivity before an application makes HTTP requests. It is still a work in progress.',
       stack: ['Java', 'Android', 'Connectivity APIs'],
       numbers: [['Java', 'implementation language'], ['Android', 'platform'], ['WIP', 'repository status']],
       decisions: ['The library focuses on connectivity status checks rather than presenting a full application.', 'The repository README is the source of truth for its current API and limitations.'],
@@ -113,15 +113,33 @@ export const infrastructure = {
     { code: 'cloud', title: 'Cloud and DevOps', items: ['AWS fundamentals and cloud-hosted workloads', 'Docker and containerised development', 'Git-based workflows and CI/CD pipelines', 'Linux web-server environments and deployment support'] },
     { code: 'data', title: 'Automation and data', items: ['Python, Bash and scripting for operational tasks', 'SQL, relational databases and backup/restore concepts', 'REST API integration and service troubleshooting', 'Monitoring, incident documentation and root-cause analysis'] },
   ],
-  note: 'Specific vendor platforms, enterprise configurations and production environments can be discussed in a technical interview. No client topology, IP address, credential, diagram or internal record is published.',
+  note: 'We can discuss specific vendor platforms, enterprise configurations, and production environments in a technical interview. No client topology, IP address, credential, diagram or internal record is published.',
 }
 
 export const approach = {
   heading: 'How I approach technical work_',
+  /* each principle carries a quote that is already on the public record, from
+     people who published it under their own name — the only kind of borrowed
+     words this site allows */
   blocks: [
-    { title: 'Diagnose before changing', body: 'Establish scope and user impact, gather logs and measurements, isolate the failing layer, then test the smallest safe corrective change. Verify service restoration before closing the incident.' },
-    { title: 'Build for maintainability', body: 'Prefer clear interfaces, documented configuration, version control, repeatable deployments and tests around critical workflows. Keep secrets out of source control and make rollback paths explicit.' },
-    { title: 'Communicate and document', body: 'Translate technical symptoms into operational impact, keep stakeholders updated, record the root cause and resolution, and capture preventive actions so recurring incidents become less likely.' },
+    {
+      title: 'Diagnose before changing',
+      body: 'Establish scope and user impact, gather logs and measurements, isolate the failing layer, then test the smallest safe corrective change. Verify service restoration before closing the incident.',
+      quote: 'The most effective debugging tool is still careful thought, coupled with judiciously placed print statements.',
+      quoteBy: 'Brian Kernighan',
+    },
+    {
+      title: 'Build for maintainability',
+      body: 'Prefer clear interfaces, documented configuration, version control, repeatable deployments and tests around critical workflows. Keep secrets out of source control and make rollback paths explicit.',
+      quote: 'Programs must be written for people to read, and only incidentally for machines to execute.',
+      quoteBy: 'Harold Abelson',
+    },
+    {
+      title: 'Communicate and document',
+      body: 'Translate technical symptoms into operational impact, keep stakeholders updated, record the root cause and resolution, and capture preventive actions so recurring incidents become less likely.',
+      quote: 'Documentation is a love letter that you write to your future self.',
+      quoteBy: 'Damian Conway',
+    },
   ],
 }
 
@@ -169,11 +187,11 @@ export const commitments = {
   items: [
     {
       label: 'communication',
-      line: 'Plain language first — what broke, who is affected, what I am doing about it — then the detail and the evidence.',
+      line: 'Plain language first: what broke, who is affected, what I am doing about it, then the detail and the evidence.',
     },
     {
       label: 'handover',
-      line: 'Written configs, rollback steps and the reason the decision was made. Nothing important left inside one person’s head.',
+      line: 'Written configs, rollback steps, and the reason for the decision. Nothing important left inside one person’s head.',
     },
     {
       label: 'change',
@@ -185,6 +203,8 @@ export const commitments = {
 export const about = {
   heading: 'About and technical profile_',
   bio: 'I work across software engineering and IT operations, combining application development with practical systems, networking and troubleshooting experience. My public profile focuses on verifiable code and technical capabilities; private employment and client details are deliberately excluded.',
+  quote: 'The best way to predict the future is to invent it.',
+  quoteBy: 'Alan Kay',
   skills: [
     { depth: 'Software engineering', items: 'JavaScript, TypeScript, React, Node.js, PHP, Python, Java, Go, REST APIs, SQL and M-PESA Daraja integrations' },
     { depth: 'Systems and networks', items: 'Windows, Linux/Ubuntu, LAN/WAN, TCP/IP, DNS, DHCP, VPN, firewalls, hardware and end-user support' },
@@ -201,7 +221,7 @@ export const faq = {
   note: 'A concise overview of the public portfolio and privacy approach.',
   items: [
     { q: 'Why is there no employment timeline?', a: 'To protect personal and client privacy, this site does not publish employer names, job titles tied to employers, employment dates or internal project records. Detailed employment information can be shared privately during a recruitment process.' },
-    { q: 'What can I review publicly?', a: 'The linked GitHub repositories, their README files and source code are the primary evidence presented here. The site avoids unsupported client metrics and confidential screenshots.' },
+    { q: 'What can I review publicly?', a: 'The linked GitHub repositories, their README files and source code are the primary evidence presented here. As Linus Torvalds put it, “Given enough eyeballs, all bugs are shallow” — public code is what lets the claims on this page be checked instead of taken on faith. The site avoids unsupported client metrics and confidential screenshots.' },
     { q: 'Does the infrastructure section represent every vendor as production experience?', a: 'No. It is a high-level capability overview. Specific vendor platforms and production environments should be assessed through a direct technical discussion.' },
     { q: 'What opportunities are of interest?', a: 'Software engineering, systems administration, IT operations, infrastructure support and network-focused roles, as well as relevant consulting engagements.' },
     { q: 'What happens to a message sent through this site?', a: 'It is stored in a database only I can read, used only to reply, deleted once the conversation is closed, and purged after 90 days if unread. No analytics, cookies or third-party scripts receive it. The email draft the form prepares stays on your device.' },
@@ -268,7 +288,7 @@ export const caseStudy = {
   kicker: 'case study · this site',
   title: 'A Portfolio That Refuses to Invent Numbers',
   summary:
-    'A portfolio built on a harder rule: publish the code and the method, publish nothing about employers, clients or outcomes a stranger cannot check.',
+    'A portfolio built on a harder rule: publish the code and the method; publish nothing about employers, clients or outcomes a stranger cannot check.',
   lead: 'Most developer portfolios are built to show off results. Mine is built around a rule that made the work harder: I publish the code and the method, and I publish nothing about employers, clients or outcomes that a stranger cannot check for themselves. This is the story of what that rule cost me and what it taught me.',
   date: '2026-11-11',
   dateLabel: '11 November 2026',
@@ -286,7 +306,7 @@ export const caseStudy = {
       heading: 'What I threw out',
       body: [
         'I dropped the timeline with logos and dates. A portfolio that leaks my work history to everyone who visits is not one I want to host. I dropped the downloadable CV for the same reason, and I share those details in conversation instead.',
-        'I also deleted my own testimonials. My first draft had a section with quotes attributed to “a systems support colleague.” Nobody had actually said those words. They looked like endorsements, nobody could verify them, and they were exactly the kind of thing the whole site exists to avoid. They are now commitments I make in the first person, with references available if you ask.',
+        'I also deleted my own testimonials. My first draft had a section with quotes attributed to “a systems support colleague.” Nobody had actually said those words. They looked like endorsements; nobody could verify them, and they were exactly the kind of thing the whole site exists to avoid. They are now commitments I make in the first person, with references available if you ask.',
         'And there are no invented impact numbers. You will not find “40% faster checkout” here, because I have no public proof of it. In its place you get the stack, an honest status, and the reasoning behind the choices you can see.',
       ],
     },
@@ -294,7 +314,7 @@ export const caseStudy = {
       heading: 'How it is built',
       body: [
         'It is a single React page with hand-written CSS and no utility framework. The look is a paper log with a little terminal flavour, and writing that by hand was cheaper than bending a framework into shape. All the copy lives in one content file, so when I want to check that I haven’t leaked anything, I only have to read one place.',
-        'Each note also gets built into its own static page by a small Node script, with its own canonical URL, Open Graph tags and JSON-LD. Search engines get real documents and readers get a fast page with no bundle to wait for. The site also ships an llms.txt, a sitemap, an RSS feed and a robots file that openly welcomes crawlers.',
+        'Each note also gets built into its own static page by a small Node script, with its own canonical URL, Open Graph tags and JSON-LD. Search engines get real documents, and readers get a fast page with no bundle to wait for. The site also ships an llms.txt, a sitemap, an RSS feed and a robots file that openly welcomes crawlers.',
         'The contact form writes to a table the browser can only add rows to. Row-level security gives the public key no permission to read, change or delete anything, so even though that key ships in the bundle, nobody can use it to see what visitors have sent me. If the database is ever unreachable, the form falls back to opening an email draft.',
       ],
     },

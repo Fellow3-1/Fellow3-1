@@ -104,6 +104,34 @@ img {
   --radius: 14px;
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Inter Fallback', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
+  /* raised boxes: resting elevation with a whisper of ambient glow, and a
+     bloom one step up for hover. Applied to cards and panels via --box-shadow. */
+  --box-shadow:
+    0 1px 2px rgba(17, 19, 24, 0.06),
+    0 12px 28px -20px rgba(17, 19, 24, 0.28);
+  --box-shadow-hover:
+    0 2px 4px rgba(17, 19, 24, 0.07),
+    0 18px 38px -20px rgba(17, 19, 24, 0.36);
+
+  /* raised controls: 3d top bevel, bottom lip and elevation, shared by every
+     button-shaped thing. --btn-glow is the accent halo that sits behind
+     hover, tinted per control by overriding --btn-glow-col. */
+  --btn-bg: linear-gradient(180deg, #ffffff 0%, #f0f0f3 100%);
+  --btn-border: rgba(20, 20, 45, 0.16);
+  --btn-glow-col: 134, 80, 160;
+  --btn-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(18, 18, 38, 0.14),
+    0 3px 9px -3px rgba(18, 18, 38, 0.22);
+  --btn-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(18, 18, 38, 0.13),
+    0 9px 20px -6px rgba(18, 18, 38, 0.28),
+    0 0 14px -3px rgba(var(--btn-glow-col), 0.35);
+  --btn-shadow-active:
+    inset 0 2px 4px rgba(18, 18, 38, 0.18),
+    0 1px 2px rgba(18, 18, 38, 0.12);
+
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -193,18 +221,29 @@ a {
 }
 
 /* entrances */
+/* the hidden state pins opacity only: the pre-entrance offset lives in the
+   keyframe's from-block instead of a persistent transform, so nothing in the
+   cascade keeps overriding transform once the entrance ends — hover lifts and
+   box-shadow transitions on revealed cards run again */
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(22px);
 }
 
 html.js [data-reveal][data-reveal-in] {
   opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity var(--dur) ease,
-    transform var(--dur) var(--ease-out);
-  transition-delay: var(--rd, 0ms);
+  /* backwards fill shows the from-state through the stagger delay, then the
+     finished animation hands transform back to the cascade */
+  animation: reveal-in var(--dur) var(--ease-out) backwards;
+  animation-delay: var(--rd, 0ms);
+}
+
+/* --reveal-from lets special cases (the infrastructure quadrants) enter from
+   their own offset while every other card rises straight up */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: var(--reveal-from, translateY(22px));
+  }
 }
 
 .wrap {
@@ -1517,21 +1556,24 @@ html.js .entry[data-reveal-in] .entry__decisions p {
     inset 0 1px 0 #ffffff,
     0 1px 3px rgba(18, 18, 38, 0.12);
   transition:
-    transform 180ms var(--ease-out),
-    box-shadow 180ms ease;
+    transform 140ms var(--ease-out),
+    box-shadow 140ms ease,
+    background-color 140ms ease;
 }
 
 .macpill:hover {
   transform: translateY(-2px);
   box-shadow: /* taste-skill-ignore: mac os chrome keeps its native shadows and hairlines */
     inset 0 1px 0 #ffffff,
-    0 6px 14px rgba(18, 18, 38, 0.16);
+    0 6px 14px rgba(18, 18, 38, 0.16),
+    0 0 14px -3px rgba(var(--btn-glow-col), 0.4);
 }
 
 .macpill:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.97);
   background: linear-gradient(180deg, #f5f5f7 0%, #ececf0 100%); /* taste-skill-ignore: mac os window chrome gloss is the requested aesthetic */
   box-shadow: inset 0 1px 3px rgba(18, 18, 38, 0.14); /* taste-skill-ignore: mac os chrome keeps its native shadows and hairlines */
+  transition-duration: 90ms;
 }
 
 .macpill__dot {
@@ -1944,8 +1986,10 @@ html.js .entry[data-reveal-in] .entry__decisions p {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
   }
 
   html.js [data-reveal] {
@@ -2162,6 +2206,8 @@ html.js .entry[data-reveal-in] .entry__decisions p {
 .infra__card {
   --domain-col: var(--accent);
   --qx: -10px;
+  /* quadrant convergence: each card enters the reveal from its own side */
+  --reveal-from: translate3d(var(--qx), 22px, 0);
   padding: clamp(20px, 2.6vw, 30px);
   background: var(--card);
   border: 1px solid var(--line);
@@ -2178,17 +2224,6 @@ html.js .entry[data-reveal-in] .entry__decisions p {
 .infra__card--1 { --domain-col: #0e7a48; --qx: 12px; }
 .infra__card--2 { --domain-col: #7b3f97; --qx: -12px; }
 .infra__card--3 { --domain-col: #b63d8e; --qx: 12px; }
-
-/* quadrant convergence when scrolling into #infrastructure */
-html.js .infra__card[data-reveal] {
-  opacity: 0;
-  transform: translate3d(var(--qx), 22px, 0);
-}
-
-html.js .infra__card[data-reveal][data-reveal-in] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
 
 html.js .infra__grid.has-focus .infra__card[data-reveal-in]:not(.is-active) {
   opacity: 0.72;
@@ -2431,7 +2466,10 @@ main .section::before {
   }
 }
 
-/* 20 · the theme toggle: a small track, the gradient orb inside */
+/* 20 · the theme toggle: a small raised track, the gradient orb inside.
+   The knob glows like a little pilot light; everything moves in 150ms so a
+   flip reads as instant, with the 120ms sheet fade landing inside the same
+   window. */
 .nav__theme {
   appearance: none;
   border: 0;
@@ -2440,6 +2478,15 @@ main .section::before {
   padding: 4px;
   border-radius: 999px;
   flex: none;
+  transition: transform 140ms var(--ease-out);
+}
+
+.nav__theme:hover {
+  transform: translateY(-1px);
+}
+
+.nav__theme:active {
+  transform: translateY(0) scale(0.94);
 }
 
 .nav__theme-orb {
@@ -2449,10 +2496,12 @@ main .section::before {
   position: relative;
   border-radius: 999px;
   background: var(--well);
-  box-shadow: inset 0 0 0 1px rgba(95, 96, 104, 0.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(95, 96, 104, 0.35),
+    inset 0 1px 2px rgba(18, 18, 38, 0.18);
   transition:
-    background 300ms ease,
-    box-shadow 300ms ease;
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .nav__theme-orb::after {
@@ -2464,14 +2513,20 @@ main .section::before {
   height: 14px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--iris));
+  box-shadow:
+    0 1px 2px rgba(18, 18, 38, 0.35),
+    0 0 10px 1px rgba(var(--btn-glow-col), 0.45);
   transition:
-    transform 300ms var(--ease-out),
-    background 300ms ease;
+    transform 150ms var(--ease-out),
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 [data-theme='dark'] .nav__theme-orb {
   background: #241627;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme='dark'] .nav__theme-orb::after {
@@ -2484,7 +2539,14 @@ main .section::before {
   outline-offset: 3px;
 }
 
-/* theme flips animate surfaces only around the moment of the switch */
+/* theme flips animate surfaces only around the moment of the switch. The
+   window itself is a short 160ms (src/theme.js), and only themed sheets,
+   chrome bars and form fields carry the transition: a universal * rule used
+   to slow down hundreds of nodes at once, clobber the theme-orb's own
+   transform transition, and re-rasterise text under backdrop-filter. Text
+   that simply inherits colour fades along with its sheet; anything else
+   snaps inside a window too short to read as a glitch. Visitors with reduced
+   motion never get the window at all (flipTheme skips the class). */
 html.theming body,
 html.theming .nav,
 html.theming .entry,
@@ -2501,17 +2563,16 @@ html.theming .swarm__hud,
 html.theming .swarm__chip,
 html.theming .snake,
 html.theming .flow,
-/* the whole sheet crossfades during the brief window: a flip used to snap
-   every surface at once while three card types faded, which read as a glitch
-   rather than a change of lights. Visitors with reduced motion never get the
-   window at all (flipTheme skips the class). */
-html.theming *,
-html.theming *::before,
-html.theming *::after {
+html.theming .polaroid,
+html.theming .macwin__chrome,
+html.theming .slip__chrome,
+html.theming .cmdk__chrome,
+html.theming .field :is(input, textarea) {
   transition:
-    background-color 320ms ease,
-    border-color 320ms ease,
-    color 320ms ease;
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
 /* 21 · lights out: joker-neon. Plum-black sheet, the muse's own backdrop,
@@ -2534,6 +2595,31 @@ html[data-theme='dark'] {
   --go: #3bdb84;
   --iris: #9b68c9;
   --focus: #ff9cc2;
+
+  /* the same elevations, tuned for a plum-black sheet: deeper drop, and a
+     neon halo instead of the daylight violet glow */
+  --box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 12px 30px -20px rgba(0, 0, 0, 0.65);
+  --box-shadow-hover:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 18px 40px -20px rgba(0, 0, 0, 0.75);
+
+  --btn-bg: linear-gradient(180deg, #2b1c32 0%, #1d1122 100%);
+  --btn-border: rgba(255, 255, 255, 0.17);
+  --btn-glow-col: 255, 87, 150;
+  --btn-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 3px 10px -3px rgba(0, 0, 0, 0.5);
+  --btn-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 9px 22px -6px rgba(0, 0, 0, 0.6),
+    0 0 16px -3px rgba(var(--btn-glow-col), 0.45);
+  --btn-shadow-active:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme='dark'] .polaroid {
@@ -2601,7 +2687,8 @@ html[data-theme='dark'] {
 [data-theme='dark'] .macpill:hover {
   box-shadow: /* taste-skill-ignore: mac os chrome keeps its native shadows */
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 6px 14px rgba(0, 0, 0, 0.5);
+    0 6px 14px rgba(0, 0, 0, 0.5),
+    0 0 16px -3px rgba(var(--btn-glow-col), 0.45);
 }
 
 [data-theme='dark'] .macpill:active {
@@ -2855,4 +2942,346 @@ html[data-theme='dark'] {
 .cmdk__toast {
   color: var(--go);
   font-weight: 500;
+}
+
+/* 23 · raised tactile controls + ambient box glow
+   Every button-shaped control shares one treatment: a gradient top bevel, a
+   hairline border, an elevation shadow, a hover lift with a tinted glow, and
+   a fast press-down that sinks the shadow back under the thumb. Cards get the
+   quieter resting elevation with a hover bloom. */
+
+/* -- text links and summaries promoted to real raised buttons --------------- */
+.hero__links .alink,
+.entry__foot .alink,
+.casecard .alink,
+.post__open .alink,
+.post__share .alink,
+.post__copy,
+.entry summary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+/* the terminal brackets read through a pill like a misprint */
+.hero__links .alink::before,
+.hero__links .alink::after {
+  content: none;
+}
+
+.hero__links .alink:hover,
+.entry__foot .alink:hover,
+.casecard .alink:hover,
+.post__open .alink:hover,
+.post__share .alink:hover,
+.post__copy:hover,
+.entry summary:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.hero__links .alink:active,
+.entry__foot .alink:active,
+.casecard .alink:active,
+.post__open .alink:active,
+.post__share .alink:active,
+.post__copy:active,
+.entry summary:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--btn-shadow-active);
+  transition-duration: 90ms;
+}
+
+.entry summary {
+  padding: 8px 14px;
+}
+
+/* the pinned state of the architecture toggle keeps its accent story */
+.entry details[open] summary {
+  border-color: var(--accent);
+}
+
+/* -- controls that were already buttons get the raised finish --------------- */
+
+.swarm__chip {
+  box-shadow: var(--btn-shadow);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 160ms var(--ease-out),
+    box-shadow 140ms ease;
+}
+
+.swarm__chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.swarm__chip:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--btn-shadow-active);
+  transition-duration: 90ms;
+}
+
+/* active chips glow in their own domain colour */
+.swarm__chip.is-active {
+  box-shadow:
+    var(--btn-shadow),
+    0 0 14px -3px color-mix(in srgb, var(--chip-col) 65%, transparent);
+}
+
+.infra__pin {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  box-shadow: var(--btn-shadow);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.infra__pin:hover {
+  color: var(--ink);
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.infra__pin:active {
+  transform: translateY(0) scale(0.94);
+  box-shadow: var(--btn-shadow-active);
+  transition-duration: 90ms;
+}
+
+.infra__pin[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow:
+    var(--btn-shadow),
+    0 0 12px -3px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.foot__cmdk {
+  background: var(--btn-bg);
+  box-shadow: var(--btn-shadow);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.foot__cmdk:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.foot__cmdk:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--btn-shadow-active);
+  transition-duration: 90ms;
+}
+
+.cmdk__close {
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms ease;
+}
+
+.cmdk__close:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px 1px rgba(255, 95, 87, 0.55); /* taste-skill-ignore: traffic-light glow matches the red dot */
+}
+
+.cmdk__close:active {
+  transform: scale(0.92);
+}
+
+/* -- boxes: resting elevation, hover bloom ---------------------------------- */
+
+.entry,
+.block,
+.post,
+.tcard,
+.about__card,
+.depth__row,
+.cta,
+.slip__card,
+.swarm,
+.snake,
+.flow__node,
+.hero__strip img {
+  box-shadow: var(--box-shadow);
+}
+
+.block {
+  transition:
+    border-color 220ms ease,
+    transform 240ms var(--ease-out),
+    box-shadow 220ms ease;
+}
+
+.block:hover {
+  box-shadow: var(--box-shadow-hover);
+}
+
+.entry {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.entry:hover {
+  box-shadow: var(--box-shadow-hover);
+}
+
+.post {
+  transition:
+    border-color 200ms ease,
+    transform 240ms var(--ease-out),
+    box-shadow 200ms ease;
+}
+
+.post:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--box-shadow-hover);
+}
+
+.tcard {
+  transition:
+    border-color 220ms ease,
+    transform 240ms var(--ease-out),
+    box-shadow 220ms ease;
+}
+
+.tcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--box-shadow-hover);
+}
+
+/* the ink case card blooms in the site's violet instead of a grey shadow */
+.casecard {
+  box-shadow:
+    var(--box-shadow),
+    0 0 30px -12px color-mix(in srgb, var(--iris) 55%, transparent);
+}
+
+/* the active infrastructure quadrant glows in its domain colour */
+.infra__card {
+  transition:
+    opacity var(--dur) ease,
+    transform var(--dur) var(--ease-out),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.infra__card:hover {
+  box-shadow: var(--box-shadow-hover);
+}
+
+.infra__card.is-active {
+  box-shadow:
+    var(--box-shadow),
+    0 0 22px -8px color-mix(in srgb, var(--domain-col) 55%, transparent);
+}
+
+/* the mac window frames (preview shots, the snake, profile.app) dress the
+   same elevation so nested frames don't double-shadow too hard */
+.macwin {
+  box-shadow: var(--box-shadow);
+}
+
+.cmdk__panel {
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.28),
+    0 0 34px -12px rgba(var(--btn-glow-col), 0.4);
+}
+
+/* touch devices get the raise without the hover theatrics */
+@media (hover: none) {
+
+  .hero__links .alink:hover,
+  .entry__foot .alink:hover,
+  .casecard .alink:hover,
+  .post__open .alink:hover,
+  .post__share .alink:hover,
+  .post__copy:hover,
+  .entry summary:hover,
+  .swarm__chip:hover,
+  .infra__pin:hover,
+  .foot__cmdk:hover {
+    transform: none;
+  }
+}
+
+
+/* 24 · words on the public record
+   Verifiable quotes from people who published them under their own name —
+   the only borrowed words the site allows. Quiet, log-flavoured, with the
+   accent rule carrying the attribution. */
+.block__quote,
+.about__quote {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.about__quote {
+  margin-top: 22px;
+}
+
+.block__quote blockquote,
+.about__quote blockquote {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.about__quote blockquote {
+  font-size: var(--fs-2);
+  line-height: 1.5;
+}
+
+.block__quote figcaption,
+.about__quote figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.block__quote figcaption::before,
+.about__quote figcaption::before {
+  content: '— ';
+  color: var(--accent);
+  font-weight: 600;
 }
