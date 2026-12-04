@@ -15,6 +15,12 @@ export default function Approach() {
             <div className="block" key={b.title} data-reveal style={{ '--rd': `${i * 70}ms` }}>
               <h3>{b.title}</h3>
               <p>{b.body}</p>
+              {b.quote ? (
+                <figure className="block__quote">
+                  <blockquote>{b.quote}</blockquote>
+                  <figcaption>{b.quoteBy}</figcaption>
+                </figure>
+              ) : null}
             </div>
           ))}
         </div>

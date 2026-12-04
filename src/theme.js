@@ -8,6 +8,12 @@ import { useEffect, useState } from 'react'
 const KEY = 'f31-theme'
 const LIGHT_META = '#f6f6f3'
 const DARK_META = '#0d060b'
+/* how long surface transitions run after a flip. 160ms is one short breath:
+   long enough that the swap reads as a fade, short enough that the toggle
+   feels instant. Overlapping clicks clear the pending removal so rapid
+   flipping never leaves a stale .theming class behind. */
+const THEMING_MS = 160
+let flipTimer = 0
 
 function readSaved() {
   try {
@@ -38,10 +44,12 @@ export function setTheme(next, { persist = true } = {}) {
 
 export function flipTheme() {
   const root = document.documentElement
-  /* animate surface colour swaps for a brief window, unless motion is off */
+  /* animate surface colour swaps for a brief window, unless motion is off.
+     A rapid second click restarts the window instead of stacking timers. */
   if (!root.classList.contains('reduce')) {
     root.classList.add('theming')
-    window.setTimeout(() => root.classList.remove('theming'), 420)
+    window.clearTimeout(flipTimer)
+    flipTimer = window.setTimeout(() => root.classList.remove('theming'), THEMING_MS)
   }
   setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')
 }

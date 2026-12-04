@@ -75,6 +75,34 @@
   --radius: 14px;
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Inter Fallback', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
+  /* raised boxes: resting elevation with a whisper of ambient glow, and a
+     bloom one step up for hover. Applied to cards and panels via --box-shadow. */
+  --box-shadow:
+    0 1px 2px rgba(17, 19, 24, 0.06),
+    0 12px 28px -20px rgba(17, 19, 24, 0.28);
+  --box-shadow-hover:
+    0 2px 4px rgba(17, 19, 24, 0.07),
+    0 18px 38px -20px rgba(17, 19, 24, 0.36);
+
+  /* raised controls: 3d top bevel, bottom lip and elevation, shared by every
+     button-shaped thing. --btn-glow is the accent halo that sits behind
+     hover, tinted per control by overriding --btn-glow-col. */
+  --btn-bg: linear-gradient(180deg, #ffffff 0%, #f0f0f3 100%);
+  --btn-border: rgba(20, 20, 45, 0.16);
+  --btn-glow-col: 134, 80, 160;
+  --btn-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(18, 18, 38, 0.14),
+    0 3px 9px -3px rgba(18, 18, 38, 0.22);
+  --btn-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(18, 18, 38, 0.13),
+    0 9px 20px -6px rgba(18, 18, 38, 0.28),
+    0 0 14px -3px rgba(var(--btn-glow-col), 0.35);
+  --btn-shadow-active:
+    inset 0 2px 4px rgba(18, 18, 38, 0.18),
+    0 1px 2px rgba(18, 18, 38, 0.12);
+
   --dur: 480ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -92,6 +120,31 @@
   --go: #3bdb84;
   --iris: #9b68c9;
   --focus: #ff9cc2;
+
+  /* the same elevations, tuned for a plum-black sheet: deeper drop, and a
+     neon halo instead of the daylight violet glow */
+  --box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 12px 30px -20px rgba(0, 0, 0, 0.65);
+  --box-shadow-hover:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 18px 40px -20px rgba(0, 0, 0, 0.75);
+
+  --btn-bg: linear-gradient(180deg, #2b1c32 0%, #1d1122 100%);
+  --btn-border: rgba(255, 255, 255, 0.17);
+  --btn-glow-col: 255, 87, 150;
+  --btn-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 3px 10px -3px rgba(0, 0, 0, 0.5);
+  --btn-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 9px 22px -6px rgba(0, 0, 0, 0.6),
+    0 0 16px -3px rgba(var(--btn-glow-col), 0.45);
+  --btn-shadow-active:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.45);
 }
 /* tokens:sync:end */
 
@@ -112,7 +165,9 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: background-color 320ms ease, color 320ms ease;
+  /* 120ms ease-out, matching the app sheet: the whole swap lands inside the
+     160ms .theming window, so a flip reads as instant */
+  transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 
 ::selection {
@@ -192,7 +247,7 @@ a {
   color: var(--ink);
 }
 
-/* theme toggle, same track-and-orb as the main sheet */
+/* theme toggle, same raised track-and-orb as the main sheet */
 .nav__theme {
   appearance: none;
   border: 0;
@@ -200,6 +255,15 @@ a {
   cursor: pointer;
   padding: 4px;
   border-radius: 999px;
+  transition: transform 140ms var(--ease-out);
+}
+
+.nav__theme:hover {
+  transform: translateY(-1px);
+}
+
+.nav__theme:active {
+  transform: translateY(0);
 }
 
 .nav__theme-orb {
@@ -209,8 +273,10 @@ a {
   position: relative;
   border-radius: 999px;
   background: var(--well);
-  box-shadow: inset 0 0 0 1px rgba(95, 96, 104, 0.35);
-  transition: background 300ms ease, box-shadow 300ms ease;
+  box-shadow:
+    inset 0 0 0 1px rgba(95, 96, 104, 0.35),
+    inset 0 1px 2px rgba(18, 18, 38, 0.18);
+  transition: background 150ms ease, box-shadow 150ms ease;
 }
 
 .nav__theme-orb::after {
@@ -222,12 +288,17 @@ a {
   height: 14px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--iris));
-  transition: transform 300ms var(--ease-out), background 300ms ease;
+  box-shadow:
+    0 1px 2px rgba(18, 18, 38, 0.35),
+    0 0 10px 1px rgba(var(--btn-glow-col), 0.45);
+  transition: transform 150ms var(--ease-out), background 150ms ease, box-shadow 150ms ease;
 }
 
 [data-theme='dark'] .nav__theme-orb {
   background: #241627;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme='dark'] .nav__theme-orb::after {
@@ -310,18 +381,32 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  box-shadow: var(--btn-shadow);
+  color: var(--ink);
   font-size: var(--fs-2);
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.28em;
-  text-decoration-color: var(--mut);
-  transition: text-decoration-color 200ms ease;
+  text-decoration: none;
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .note__back:hover {
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.note__back:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--btn-shadow-active);
+  transition-duration: 90ms;
 }
 
 /* footer strip */
