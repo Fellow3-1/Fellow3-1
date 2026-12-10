@@ -6,7 +6,7 @@ import { caseStudy, log } from '../src/data/content.js'
 
 mkdirSync('node_modules/.smoke', { recursive: true })
 await build({
-  entryPoints: ['src/App.jsx', 'src/components/Contact.jsx', 'src/components/ErrorBoundary.jsx', 'src/theme.js'],
+  entryPoints: ['src/App.tsx', 'src/components/Contact.jsx', 'src/components/ErrorBoundary.tsx', 'src/theme.ts'],
   bundle: true,
   format: 'esm',
   jsx: 'automatic',
@@ -166,7 +166,7 @@ check(
   /\[data-reveal\]\[data-reveal-in\]/.test(cssSource)
     && !/\[data-reveal\]\.is-in/.test(cssSource)
     && !/infra__card\.is-in/.test(cssSource)
-    && /\[data-reveal\]:not\(\[data-reveal-in\]\)/.test(readFileSync('src/App.jsx', 'utf8'))
+    && /\[data-reveal\]:not\(\[data-reveal-in\]\)/.test(readFileSync('src/App.tsx', 'utf8'))
 )
 
 check('writing: share links point to standalone note URLs', $$('.post__share a[href*="share-offsite"]').every((a) => /writing%2F/.test(a.href)))

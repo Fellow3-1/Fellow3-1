@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { brand } from '../data/content.js'
-import { useTheme } from '../theme.js'
+import { brand } from '../data/content'
+import { useTheme } from '../theme'
 
 /* The classic contribution snake. Two sources, in order of preference:
    1. the `output` branch, rebuilt twice a day by .github/workflows/snake.yml

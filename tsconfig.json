@@ -1,0 +1,33 @@
+{
+  /* Incremental migration: `allowJs` keeps every not-yet-converted module in
+     the program so types flow across the .js/.ts boundary instead of falling
+     back to `any`. `checkJs` stays off — the remaining JavaScript is verified
+     by ESLint and the smoke tests, not by tsc, so a half-migrated file cannot
+     block the build on someone else's half of the change.
+     `noEmit` is permanent: Vite owns the build; tsc is a checker only. */
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src", "vite.config.js"],
+  "exclude": ["node_modules", "dist", "docs"]
+}

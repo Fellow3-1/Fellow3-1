@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { brand, hero } from '../data/content.js'
-import { useTheme } from '../theme.js'
-import Arrow from './Arrow.jsx'
+import { brand, hero } from '../data/content'
+import { useTheme } from '../theme'
+import Arrow from './Arrow'
 
 const TYPED = 'whoami'
 
@@ -31,7 +31,7 @@ export default function Hero() {
     }
     id = window.setInterval(type, 120)
     /* if the OS setting flips mid-animation, finish the word immediately */
-    const onChange = (event) => {
+    const onChange = (event: MediaQueryListEvent) => {
       if (!event.matches) return
       window.clearInterval(id)
       setTyped(TYPED)

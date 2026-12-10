@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
-import { brand, contact } from '../data/content.js'
-import { CONTACT_ENDPOINT, CONTACT_KEY, CONTACT_TIMEOUT } from '../data/contactEndpoint.js'
+import { brand, contact } from '../data/content'
+import { CONTACT_ENDPOINT, CONTACT_KEY, CONTACT_TIMEOUT } from '../data/contactEndpoint'
 
 /* The receipt survives yet another redesign: fill the slip, it prints.
 
@@ -69,9 +69,20 @@ export async function deliver(message) {
   }
 }
 
+/**
+ * The result of one delivery attempt: a closed set, so a typo in a status
+ * branch is a type error rather than a silently missing state.
+ * @typedef {'sent' | 'rejected' | 'limited' | 'offline' | 'failed'} DeliveryStatus
+ * @typedef {{
+ *   initialValues?: Record<string, string>,
+ *   deliverMessage?: (message: object) => Promise<DeliveryStatus>,
+ * }} ContactProps
+ */
+
 /* `initialValues` exists so the smoke tests can mount the slip with a
-   complete draft; the app itself never passes it. */
-export default function Contact({ initialValues, deliverMessage = deliver }) {
+   complete draft; the app itself never passes it.
+   @param {ContactProps} [props] */
+export default function Contact({ initialValues = {}, deliverMessage = deliver }) {
   const [values, setValues] = useState(() => ({ name: '', work: '', reach: '', ...initialValues }))
   const [errors, setErrors] = useState({})
   const [confirmed, setConfirmed] = useState(false)

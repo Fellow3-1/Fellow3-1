@@ -1,5 +1,10 @@
-import { log, caseStudy } from '../data/content.js'
-import Arrow from './Arrow.jsx'
+import { log, caseStudy } from '../data/content'
+import Arrow from './Arrow'
+
+/* Derived from the content module itself, so adding, removing or renaming a
+   field in src/data/content.js updates this component's contract in the same
+   edit — no parallel hand-written interface to drift out of sync. */
+type LogEntry = (typeof log.entries)[number]
 
 function FlowArrow() {
   return (
@@ -9,7 +14,7 @@ function FlowArrow() {
   )
 }
 
-function Entry({ e }) {
+function Entry({ e }: { e: LogEntry }) {
   return (
     <article className="entry" data-reveal>
       <div className="entry__line">

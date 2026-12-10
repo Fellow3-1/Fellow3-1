@@ -1,4 +1,4 @@
-import { faq } from '../data/content.js'
+import { faq } from '../data/content'
 
 /* Question-format answers: this is the section answer engines quote. */
 

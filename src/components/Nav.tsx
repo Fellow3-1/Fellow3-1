@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { brand, nav } from '../data/content.js'
-import { useTheme, flipTheme } from '../theme.js'
+import { brand, nav } from '../data/content'
+import { useTheme, flipTheme } from '../theme'
 
 export default function Nav() {
   const [active, setActive] = useState('')
   const [theme] = useTheme()
-  const headerRef = useRef(null)
-  const linksRef = useRef(null)
-  const barRef = useRef(null)
+  /* Explicit null-typed refs: `useRef(null)` infers RefObject<null>, so the
+     guarded `if (!header) return` narrows the value to `never` and every
+     DOM read after it fails to type-check. */
+  const headerRef = useRef<HTMLElement | null>(null)
+  const linksRef = useRef<HTMLElement | null>(null)
+  const barRef = useRef<HTMLSpanElement | null>(null)
 
   /* reading-progress bar + subtle scrolled glass state, direct style/class writes */
   useEffect(() => {
@@ -44,7 +47,10 @@ export default function Nav() {
     if (typeof IntersectionObserver === 'undefined') return undefined
     const targets = nav.links
       .map((l) => document.getElementById(l.href.slice(1)))
-      .filter(Boolean)
+      /* the predicate is what makes .filter drop nulls from the type, not
+         only from the value; without it IntersectionObserver.observe() sees
+         `HTMLElement | null`. */
+      .filter((el): el is HTMLElement => el !== null)
     if (!targets.length) return undefined
     const io = new IntersectionObserver(
       (entries) => {
@@ -62,14 +68,15 @@ export default function Nav() {
   useEffect(() => {
     const row = linksRef.current
     if (!active || !row || row.scrollWidth <= row.clientWidth) return
-    const current = row.querySelector(`[href="${active}"]`)
+    const current = row.querySelector<HTMLElement>(`[href="${active}"]`)
     if (!current || typeof row.scrollTo !== 'function') return
     const target = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
     const reduced = document.documentElement.classList.contains('reduce')
-    row.scrollTo({
+    const scroll: ScrollToOptions = {
       left: Math.max(0, target),
       behavior: reduced ? 'auto' : 'smooth',
-    })
+    }
+    row.scrollTo(scroll)
   }, [active])
 
   return (

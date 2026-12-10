@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { brand, log, writing, caseStudy } from '../data/content.js'
-import { useTheme, flipTheme } from '../theme.js'
+import { brand, log, writing, caseStudy } from '../data/content'
+import { useTheme, flipTheme } from '../theme'
 
 /* eslint-disable react-hooks/refs -- close() reads lastFocusRef from event handlers only */
 

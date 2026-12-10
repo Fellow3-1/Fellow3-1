@@ -1,23 +1,26 @@
-import { Component } from 'react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
+
+type Props = { children?: ReactNode }
+type State = { failed: boolean }
 
 /* A render error anywhere in the tree used to unmount the whole page and leave
    the root empty — the same blank sheet the boot watchdog in index.html guards
    against, but caused by our own code instead of a failed request. This keeps
    the contact details on screen and gives the visitor a way back. */
 
-export default class ErrorBoundary extends Component {
-  state = { failed: false }
+export default class ErrorBoundary extends Component<Props, State> {
+  override state: State = { failed: false }
 
-  static getDerivedStateFromError() {
+  static getDerivedStateFromError(): State {
     return { failed: true }
   }
 
-  componentDidCatch(error, info) {
+  override componentDidCatch(error: unknown, info: ErrorInfo) {
     /* surface the real error in development; never in a visitor's console */
     if (import.meta.env?.DEV) console.error('portfolio render failed', error, info)
   }
 
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children
 
     const box = {

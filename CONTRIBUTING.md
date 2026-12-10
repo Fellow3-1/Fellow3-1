@@ -21,10 +21,11 @@ npm run dev        # http://localhost:5173
 | --- | --- |
 | `npm run dev` | Vite dev server |
 | `npm run lint` | ESLint over `src/`, `scripts/` and the config |
+| `npm run typecheck` | `tsc --noEmit`; runs over `src/` and `vite.config.js` |
 | `npm test` | jsdom + React smoke suite; reads `dist/` if present, else `docs/` |
 | `npm run build` | feed, sitemap, token sync, Vite build, note/case-study/404 pages |
 | `npm run build:pages` | `build` plus a clean copy of `dist/` into `docs/` |
-| `npm run check` | lint → build:pages → test, the same sequence CI runs |
+| `npm run check` | lint → typecheck → build:pages → test, the sequence CI runs |
 | `npm run feeds` | regenerate `public/feed.xml` and `public/sitemap.xml` |
 | `npm run sync` | regenerate the token block in `public/assets/post.css` |
 | `npm run og` | regenerate `public/assets/og/*.png` (needs ImageMagick) |
@@ -34,9 +35,10 @@ npm run dev        # http://localhost:5173
 - `src/data/content.js` — **all public copy**. Projects, infrastructure, writing,
   FAQ, contact labels and the case study. If a claim appears on the site, it is
   here. `src/data/site.js` is the single definition of the deployed origin.
-- `src/components/` — one file per section. `Contact.jsx` owns the form rules
-  (`validateDraft`, `deliver`) and exports them so the smoke test can exercise
-  the real code paths.
+- `src/components/` — one file per section. Most are `.tsx`; the three not yet
+  migrated are `.jsx` (see **TypeScript** below). `Contact.jsx` owns the form
+  rules (`validateDraft`, `deliver`) and exports them so the smoke test can
+  exercise the real code paths.
 - `scripts/` — the static-site generator and its helpers. `build-posts.mjs`
   writes one page per note, the case study, the `/writing/` and `/case-study/`
   indexes and `404.html`. `build-feeds.mjs` writes the RSS feed and sitemap.
@@ -78,6 +80,44 @@ settings-only change. Until that switch is made, `docs/` is authoritative.
 If you change anything under `src/`, `public/` or the build scripts, run
 `npm run build:pages` before committing, or the stale-docs gate will fail.
 
+## TypeScript
+
+The codebase is migrating from JavaScript to TypeScript **file by file**, so the
+two coexist and no branch has to freeze while it happens.
+
+What is already typed:
+
+- `src/App.tsx`, `src/main.tsx`, `src/theme.ts`, `src/palette.ts`
+- `src/components/*.tsx` — every section except `Contact`, `CommandPalette` and
+  `SwarmField`
+
+What is deliberately still JavaScript:
+
+- `src/data/*.js` — `scripts/build-posts.mjs`, `build-feeds.mjs`, `jsonld.mjs`,
+  `build-og.mjs` and `smoke.test.mjs` import these modules **directly in Node**,
+  and Node 20 (which `engines` still allows) cannot execute TypeScript. These
+  move only if the scripts do, or if the engines floor rises to Node 22.18+.
+- The `scripts/*.mjs` build pipeline.
+
+While the two languages coexist, three rules keep the migration cheap:
+
+1. **`tsconfig.json` sets `allowJs: true`, `checkJs: false`, `noEmit: true`.**
+   Types flow *out* of the JavaScript (a `.tsx` file importing `content.js` gets
+   the real inferred shape), but a half-migrated `.js` file cannot fail the
+   build. `tsc` never emits — Vite owns the build.
+2. **Relative imports carry no file extension** (`from '../theme'`, not
+   `'../theme.js'`). Vite, esbuild and `tsc`'s bundler resolution all handle it,
+   so renaming `.js` → `.ts` or `.jsx` → `.tsx` never requires an import edit.
+3. **Types are derived from content, not duplicated.** `Log.tsx` uses
+   `type LogEntry = (typeof log.entries)[number]`, so editing the copy in
+   `content.js` updates the component contract in the same change.
+
+To migrate the next file: `git mv File.jsx File.tsx`, then fix what
+`npm run typecheck` reports. Add `override` to class members that override a
+React base member, and give DOM refs an explicit type (`useRef<HTMLElement |
+null>(null)`) — `useRef(null)` infers `null` and every later DOM read then
+narrow to `never`.
+
 ## Content rules
 
 The site's premise is that nothing private is published. Keep it that way:
@@ -91,7 +131,7 @@ The site's premise is that nothing private is published. Keep it that way:
 
 ## Tests
 
-`scripts/smoke.test.mjs` bundles `App.jsx` and `Contact.jsx` with esbuild,
+`scripts/smoke.test.mjs` bundles `App.tsx` and `Contact.jsx` with esbuild,
 renders them in jsdom and asserts on the real DOM. It also checks the generated
 feed, sitemap, note pages, 404 page and the committed Pages build.
 

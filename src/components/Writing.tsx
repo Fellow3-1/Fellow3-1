@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { writing } from '../data/content.js'
-import { SITE } from '../data/site.js'
-import Arrow from './Arrow.jsx'
+import { writing } from '../data/content'
+import { SITE } from '../data/site'
+import Arrow from './Arrow'
 
 export default function Writing() {
   const [copiedSlug, setCopiedSlug] = useState('')
 
-  const copyLink = async (slug, url) => {
+  const copyLink = async (slug: string, url: string) => {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('unavailable')
       await navigator.clipboard.writeText(url)

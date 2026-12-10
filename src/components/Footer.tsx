@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
-import { brand, footer } from '../data/content.js'
-import { openPalette } from '../palette.js'
+import { brand, footer } from '../data/content'
+import { openPalette } from '../palette'
 
 const shortcutLabel =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')

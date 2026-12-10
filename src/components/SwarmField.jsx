@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { getTheme } from '../theme.js'
+import { getTheme } from '../theme'
 
 /* Scroll-coupled Reynolds boids + topology mesh for Section 03 (Infrastructure).
    All physics run in contiguous Float32Arrays outside React state; the loop

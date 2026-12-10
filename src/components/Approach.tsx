@@ -1,4 +1,4 @@
-import { approach } from '../data/content.js'
+import { approach } from '../data/content'
 
 export default function Approach() {
   return (

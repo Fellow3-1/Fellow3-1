@@ -1,4 +1,4 @@
-import { commitments } from '../data/content.js'
+import { commitments } from '../data/content'
 
 /* Commitments in the first person. Anonymous quotes are not published
    here; the content lives in src/data/content.js. */

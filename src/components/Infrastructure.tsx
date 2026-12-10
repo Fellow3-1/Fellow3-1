@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { infrastructure } from '../data/content.js'
-import SwarmField from './SwarmField.jsx'
+import { infrastructure } from '../data/content'
+import SwarmField from './SwarmField'
 
 export default function Infrastructure() {
   const sectionRef = useRef(null)
