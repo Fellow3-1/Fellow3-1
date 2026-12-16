@@ -17,8 +17,10 @@ delete visitor messages.
 
 The contact form ships a Supabase **publishable** key in the JavaScript bundle.
 That is intended: the key is not a secret. Row-level security gives it exactly
-one capability — inserting a row — and `revoke all` removes select, update and
-delete at the privilege level as well. Do not replace it with a service-role key.
+one table capability — inserting a row — and `revoke all` removes select, update
+and delete at the privilege level as well. The `SECURITY DEFINER` retention
+routine is not callable by visitor roles; only its owner/scheduler can run it.
+Do not replace the publishable key with a service-role key.
 
 ## What to include
 

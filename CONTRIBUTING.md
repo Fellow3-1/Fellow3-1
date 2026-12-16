@@ -48,7 +48,10 @@ npm run dev        # http://localhost:5173
 - `docs/` — **the committed production build GitHub Pages serves**. Never edit
   it by hand; run `npm run build:pages` and commit the result.
 - `supabase/migrations/` — the contact table and its hardening. Apply them in
-  order in the Supabase SQL editor.
+  order in the Supabase SQL editor. The purge-access and purge-schedule migrations
+  revoke public execution and require a working `pg_cron` schedule; on an
+  environment without `pg_cron`, configure an equivalent scheduler before applying
+  the schedule migration.
 
 ## Generated files
 
@@ -98,7 +101,10 @@ feed, sitemap, note pages, 404 page and the committed Pages build.
 Add a check by pushing `{ name, ok }` through `check(name, ok)`. Prefer asserting
 on rendered text or an attribute over implementation details. The suite runs in
 CI after `build:pages`, so `dist/` exists; locally it falls back to `docs/` if
-you have not built yet.
+you have not built yet. Database checks in this suite guard the migration source;
+they do not connect to Supabase. After applying the SQL migrations, run
+`supabase/tests/portfolio_messages_security.sql` in the Supabase SQL editor to
+verify the deployed role privileges and cron job.
 
 ## Contact form and database
 
@@ -108,8 +114,15 @@ check constraints and a per-address rate limit. `supabase/migrations/` contains:
 
 - `20261111_portfolio_messages.sql` — table, insert-only policy, rate-limit trigger
 - `20261124_message_hardening.sql` — `page` constraint, `read_at` + a purge routine
-  that matches the privacy copy (closed conversations after 30 days, unread after
-  90), a case-insensitive rate limit, supporting indexes, optional pg_cron schedule
+  (closed conversations after 30 days, unread after 90), a case-insensitive rate
+  limit and supporting indexes.
+- `20261216_01_portfolio_purge_access.sql` — rejects negative/null retention values
+  and removes public/visitor execute access to the security-definer purge routine.
+- `20261216_02_portfolio_purge_schedule.sql` — installs/replaces the required nightly
+  `pg_cron` schedule. It fails rather than silently leaving retention unscheduled.
+- `supabase/tests/portfolio_messages_security.sql` — post-migration SQL checks for
+  visitor permissions, invalid retention arguments and the scheduled job. Run it
+  as a database administrator in the Supabase SQL editor.
 
 To point a local build at a different project, copy `.env.example` to
 `.env.local`. Never commit a service-role or secret key; the publishable key is
