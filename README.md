@@ -248,6 +248,32 @@
 
 ---
 
+<h2 align="center">🧩 Featured Project: This Portfolio</h2>
+
+<p align="center">
+  <a href="https://fellow3-1.github.io/Fellow3-1/">Explore the live site</a> ·
+  <a href="https://github.com/Fellow3-1/Fellow3-1">Browse the source</a> ·
+  <a href="https://fellow3-1.github.io/Fellow3-1/case-study/a-portfolio-that-refuses-to-invent-numbers/">Read the case study</a>
+</p>
+
+<p align="center">
+  A static-first React and Vite portfolio built around public, reviewable work —
+  with standalone technical notes, generated RSS and sitemap files, accessible
+  keyboard navigation, reduced-motion support, and a privacy-conscious contact form.
+</p>
+
+<ul>
+  <li><b>Stack:</b> React, JavaScript, CSS, Vite, GitHub Actions and Supabase.</li>
+  <li><b>Contact:</b> messages are saved to a restricted Supabase table; an email draft is available as a visitor-controlled fallback.</li>
+  <li><b>Quality checks:</b> lint, production build, generated-page/link checks and jsdom interaction smoke tests.</li>
+</ul>
+
+<p align="center">
+  <code>npm ci</code> &nbsp;·&nbsp; <code>npm run dev</code> &nbsp;·&nbsp; <code>npm run check</code>
+</p>
+
+---
+
 <h2 align="center">📫 Connect With Me</h2>
 
 <p align="center">

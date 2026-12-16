@@ -226,3 +226,22 @@ A second review found the remaining gaps and closed them:
   artifact it is about to replace.
 - **The duplicate deploy template is gone.** `docs/` is the documented source of
   truth; the workflow's `deploy` job is a mirror for when Pages moves to Actions.
+
+---
+
+## 6 · 2026-12-16 security and delivery follow-up
+
+- The purge routine is now guarded against null/negative retention intervals and
+  its `SECURITY DEFINER` execute privilege is revoked from `PUBLIC`, `anon` and
+  `authenticated` (`supabase/migrations/20261216_01_portfolio_purge_access.sql`).
+- A follow-up migration makes the nightly `pg_cron` schedule mandatory rather
+  than silently skipping it. Environments without `pg_cron` must configure an
+  equivalent scheduler before applying that migration. A SQL verification
+  script checks the deployed ACL, negative-interval rejection and schedule.
+- GitHub Pages write/OIDC permissions now exist only on the deploy job, not the
+  pull-request verification job.
+- Contact success copy now says the message was saved to the database, not
+  delivered to an email inbox. Email notifications are still not configured;
+  the owner must check the message store.
+- Vite's dev and preview servers allow local hosts and Arena's `.e2b.app` preview
+  domain instead of disabling host checks for every hostname.

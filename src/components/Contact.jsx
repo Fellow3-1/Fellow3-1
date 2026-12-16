@@ -33,8 +33,8 @@ export function validateDraft(values) {
   return errors
 }
 
-/* returns 'sent' | 'failed' | 'offline'. Exported so the smoke tests can
-   exercise the request the browser actually makes. */
+/* returns 'saved' | 'limited' | 'rejected' | 'failed' | 'offline'. Exported
+   so the smoke tests can exercise the request the browser actually makes. */
 export async function deliver(message) {
   if (typeof fetch !== 'function') return 'offline'
 
@@ -54,15 +54,15 @@ export async function deliver(message) {
       body: JSON.stringify(message),
       signal: controller?.signal,
     })
-    if (response.ok) return 'sent'
-    /* 429 is the database rate limit answering, not a broken inbox; 4xx is
-       the row being refused (a bot, a malformed field). Say which. */
+    if (response.ok) return 'saved'
+    /* 429 is the database rate limit answering; 4xx is the row being refused
+       (a bot, a malformed field). Report the failure type precisely. */
     if (response.status === 429) return 'limited'
     if (response.status >= 400 && response.status < 500) return 'rejected'
     return 'failed'
   } catch {
     /* fetch only throws when the request never completed: offline, blocked,
-       DNS failure or the 8s timeout. None of those mean the inbox refused. */
+       DNS failure or the 8s timeout. */
     return 'offline'
   } finally {
     if (timer) window.clearTimeout(timer)
@@ -108,7 +108,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
     /* the draft described the old text; make the visitor print it again */
     setConfirmed(false)
     /* a response for the old draft is no longer about this draft: bump the id
-       so a slow request cannot report "delivered" for text the visitor changed */
+       so a slow request cannot report a saved result for text the visitor changed */
     if (inFlight.current) sendId.current += 1
     /* clear the complaint as soon as the visitor starts fixing the field */
     setErrors((current) => {
@@ -142,7 +142,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
 
     /* the honeypot behaves exactly like a success, and sends nothing */
     if (trap) {
-      setStatus('sent')
+      setStatus('saved')
       return
     }
 
@@ -178,7 +178,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
     }
   }
 
-  const delivered = status === 'sent'
+  const saved = status === 'saved'
 
   return (
     <section className="section" id="contact">
@@ -357,7 +357,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
             <div className="slip__total">
               <span>status</span>
               <b className="slip__fig">
-                {delivered ? contact.delivery.delivered : contact.delivery.draft}
+                {saved ? contact.delivery.receiptSaved : contact.delivery.draft}
               </b>
             </div>
 
@@ -367,7 +367,7 @@ export default function Contact({ initialValues, deliverMessage = deliver }) {
               ))}
             </div>
             <p className="slip__num">
-              {delivered ? 'INBOX · DELIVERED' : status === 'sending' ? 'SENDING…' : 'LOCAL DRAFT'}
+              {saved ? 'MESSAGE · SAVED' : status === 'sending' ? 'SAVING…' : 'LOCAL DRAFT'}
             </p>
 
             {confirmed ? (

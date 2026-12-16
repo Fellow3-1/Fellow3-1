@@ -31,14 +31,14 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    // The Arena preview proxies through a per-sandbox host, so allow any host
-    // to reach the local dev server.
-    allowedHosts: true,
+    // Permit local development and Arena's per-sandbox preview host without
+    // disabling Vite's host-header protection for arbitrary domains.
+    allowedHosts: ["localhost", "127.0.0.1", ".e2b.app"],
   },
   preview: {
     host: true,
     port: 4173,
-    allowedHosts: true,
+    allowedHosts: ["localhost", "127.0.0.1", ".e2b.app"],
   },
   build: {
     outDir: "dist",

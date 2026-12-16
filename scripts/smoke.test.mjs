@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom'
 import { build } from 'esbuild'
 import { mkdirSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { dirname, resolve, extname, join } from 'node:path'
-import { caseStudy, log } from '../src/data/content.js'
+import { caseStudy, log, contact as contactContent } from '../src/data/content.js'
 
 mkdirSync('node_modules/.smoke', { recursive: true })
 await build({
@@ -264,10 +264,11 @@ globalThis.fetch = window.fetch = async (url, options) => {
   return { ok: true, status: 201 }
 }
 const sent = await deliver({ name: 'Amina', brief: 'Frontend contract', email: 'amina@example.com', page: 'portfolio' })
-check('contact: the message is inserted through the REST endpoint', sent === 'sent' && calls.length === 1)
+check('contact: the message is saved through the REST endpoint', sent === 'saved' && calls.length === 1)
 check('contact: the request targets the portfolio table', /\/rest\/v1\/portfolio_messages$/.test(calls[0].url))
 check('contact: the publishable key travels on apikey only', Boolean(calls[0].options.headers.apikey) && !calls[0].options.headers.Authorization)
 check('contact: the message carries no extra fields', Object.keys(JSON.parse(calls[0].options.body)).sort().join(',') === 'brief,email,name,page')
+check('contact: successful submission says saved, not emailed or delivered', /saved/i.test(contactContent.delivery.saved) && !/inbox|email sent|delivered/i.test(contactContent.delivery.saved))
 
 /* the four ways a send can go wrong are four different sentences, not one */
 globalThis.fetch = window.fetch = async () => { throw new Error('offline') }
@@ -280,7 +281,7 @@ globalThis.fetch = window.fetch = async () => ({ ok: false, status: 500 })
 check('contact: a server error is reported as failed', (await deliver({ name: 'A', brief: 'B', email: 'c@d.ee', page: 'portfolio' })) === 'failed')
 globalThis.fetch = window.fetch = undefined
 
-/* the section rendered with a delivered message */
+/* the section rendered with a successfully saved message */
 const deliveredHost = document.createElement('div')
 document.body.appendChild(deliveredHost)
 const deliveredRoot = createRoot(deliveredHost)
@@ -288,7 +289,7 @@ await act(async () => {
   deliveredRoot.render(
     React.createElement(Contact, {
       initialValues: base,
-      deliverMessage: async () => 'sent',
+      deliverMessage: async () => 'saved',
     })
   )
 })
@@ -296,12 +297,12 @@ await act(async () => {
   deliveredHost.querySelector('.slip__form').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }))
   await new Promise((resolve) => setTimeout(resolve, 20))
 })
-check('contact: a delivered message is confirmed on screen', Boolean(deliveredHost.querySelector('.slip__status.is-sent')))
-check('contact: the receipt reports delivery', /delivered/i.test(deliveredHost.querySelector('.slip__total b')?.textContent || ''))
+check('contact: a saved message is confirmed on screen', Boolean(deliveredHost.querySelector('.slip__status.is-saved')))
+check('contact: the receipt reports that the message was saved', /saved/i.test(deliveredHost.querySelector('.slip__total b')?.textContent || ''))
 await act(async () => deliveredRoot.unmount())
 deliveredHost.remove()
 
-/* and one where the inbox is unreachable */
+/* and one where the database is unreachable */
 const failedHost = document.createElement('div')
 document.body.appendChild(failedHost)
 const failedRoot = createRoot(failedHost)
@@ -505,12 +506,12 @@ await act(async () => {
   briefBox.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
 })
 await act(async () => {
-  resolveRace('sent')
+  resolveRace('saved')
   await new Promise((resolve) => setTimeout(resolve, 20))
 })
 check(
   'contact: a response for an edited draft is not reported as delivered',
-  !raceHost.querySelector('.slip__status.is-sent')
+  !raceHost.querySelector('.slip__status.is-saved')
 )
 await act(async () => raceRoot.unmount())
 raceHost.remove()
@@ -580,6 +581,44 @@ check(
 check(
   'reveal: every reveal element is visible in the no-observer fallback',
   $$('[data-reveal]').every((el) => el.hasAttribute('data-reveal-in'))
+)
+
+/* --- database safety, CI capabilities and local host allowlists ------------ */
+const purgeAccessSql = readFileSync('supabase/migrations/20261216_01_portfolio_purge_access.sql', 'utf8')
+const purgeScheduleSql = readFileSync('supabase/migrations/20261216_02_portfolio_purge_schedule.sql', 'utf8')
+const databaseSecurityChecks = readFileSync('supabase/tests/portfolio_messages_security.sql', 'utf8')
+check(
+  'database: public and visitor roles lose purge-function execute access',
+  /revoke all on function public\.portfolio_purge_read\(interval, interval\)\s+from public, anon, authenticated/i.test(purgeAccessSql)
+)
+check(
+  'database: purge rejects null and negative retention values before deleting',
+  /read_retention is null or unread_retention is null/i.test(purgeAccessSql)
+    && /read_retention < interval '0'/i.test(purgeAccessSql)
+    && purgeAccessSql.indexOf('retention intervals must be non-negative') < purgeAccessSql.indexOf('delete from public.portfolio_messages')
+)
+check(
+  'database: retention migration requires a named nightly cron job',
+  /create extension if not exists pg_cron/i.test(purgeScheduleSql)
+    && /cron\.schedule\(\s*'portfolio-purge-read',\s*'0 3 \* \* \*'/is.test(purgeScheduleSql)
+)
+check(
+  'database: administrator SQL verification covers access, invalid arguments and schedule',
+  existsSync('supabase/tests/portfolio_messages_security.sql')
+    && /has_function_privilege\('anon'/i.test(databaseSecurityChecks)
+    && /interval '-1 second'/i.test(databaseSecurityChecks)
+    && /cron\.job/i.test(databaseSecurityChecks)
+)
+const workflow = readFileSync('.github/workflows/portfolio-pages.yml', 'utf8')
+check(
+  'CI: Pages and OIDC write permissions are limited to deploy',
+  /^permissions:\n {2}contents: read\n/m.test(workflow)
+    && /deploy:[\s\S]*?permissions:\n {6}contents: read\n {6}pages: write\n {6}id-token: write/.test(workflow)
+)
+const viteConfig = readFileSync('vite.config.js', 'utf8')
+check(
+  'dev server: local and Arena preview hosts are allowlisted instead of all hosts',
+  (viteConfig.match(/allowedHosts: \["localhost", "127\.0\.0\.1", "\.e2b\.app"\]/g) || []).length === 2
 )
 
 let passed = 0

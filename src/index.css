@@ -1490,7 +1490,7 @@ html.js .entry[data-reveal-in] .entry__decisions p {
   color: var(--mut);
 }
 
-.slip__status.is-sent {
+.slip__status.is-saved {
   color: var(--go);
 }
 
